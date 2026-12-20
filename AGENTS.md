@@ -17,6 +17,13 @@ Read ENGINEERING.md, ART_DIRECTION.md, STATE.md, and references/ASSET_RESEARCH.m
 - Use actual Bambu Studio A2L profile and four real spool assignments before declaring 3MF ready; verify imported materials and slice preview. Never assume generic 3MF is a complete machine-specific plate.
 - Preserve stock firmware and separate digital project; no printer settings or device actions without Rob's instruction.
 
+## Required local toolchain
+- Use Blender MCP and SolidCraft MCP together when available in Rob's local Codex environment. First discover their actual tools/capabilities and run a small non-destructive smoke test; do not invent calls, assume connectivity, or silently substitute a different workflow.
+- SolidCraft: parametric mechanical CAD for foundation, grid, wall/door envelope, integral interlock, tolerance coupons and dimension checks, subject to its verified capabilities. Blender: import and repair approved meshes, remove legacy bases/connectors, integrate original decorative geometry, sculpt/segment four material regions, inspect scale and normals, render and export. Use scripts and versioned parameters around both for repeatability.
+- Inventory available local and licensed third-party geometry (including previously researched OpenForge and Quaternius candidates) before creating redundant artwork; reuse suitable mesh portions with provenance and license requirements preserved. Keep original geometry where imported assets aren't suitable. Do not alter the digital game repository or upstream originals.
+- Save editable sources (e.g. .blend and available parametric CAD source), tool/test logs, stable material IDs and deterministic export scripts. Exchange meshes at verified millimeter scale and preserve reference datums. Verify exported dimensions rather than relying on tool units.
+- Bambu Studio remains the final machine-specific slice/pack/AMS mapping gate. No printing or device actions without Rob's instruction. If either MCP is unavailable, report the blocker and use documented local scripts only as a transparent fallback; don't claim MCP execution.
+
 ## Work sequence
 1. Plate 000: test universal interlock geometry; print tolerance coupons and a room/corridor.
 2. Validate playable clearance against Rob's actual miniature bases (dimension currently unknown), one-piece geometry, color regions, support avoidance and slicer output.
