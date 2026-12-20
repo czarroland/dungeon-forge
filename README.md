@@ -2,7 +2,7 @@
 
 **Play With Yourself Systems — Always on the edge of adventure.**
 
-Goblin Forge is a private, terrain-first fabrication project for physical solo dungeon crawls, including Four Against Darkness-compatible tabletop use. It transforms original or appropriately licensed geometry into complete, interlocking, four-color FDM dungeon modules, packaged as reproducible production plates.
+Goblin Forge is a private, terrain-first fabrication project for physical solo dungeon crawls, including Four Against Darkness-compatible tabletop use. It transforms original or appropriately licensed geometry into complete, drop-in, four-color FDM dungeon modules with a reusable interlocking map tray, packaged as reproducible production plates.
 
 The innovation is the fabrication pipeline and playable design, not sculpting every stone from scratch. The digital `four-against-darkness` project remains separate.
 
@@ -17,7 +17,11 @@ The innovation is the fabrication pipeline and playable design, not sculpting ev
 
 ## Target platform
 
-Bambu Lab A2L, AMS Lite, 0.4 mm nozzle, ordinary 1.75 mm matte PLA. Black, slate grey, beige and white are the initial terrain palette. Design for a 25.4 mm playable grid, integrated half-height walls, support-free modules where practical, and no required painting or assembly. Every print is a candidate until successfully sliced and physically validated.
+Bambu Lab A2L, AMS Lite, 0.4 mm nozzle, ordinary 1.75 mm matte PLA. Black, slate grey, beige and white are the initial terrain palette. Design for a reusable 20 × 28-cell map tray (candidate 25.4 mm pitch, subject to miniature-clearance testing), integrated half-height walls, support-free modules where practical, and no required painting or assembly of individual room modules. The tray itself is assembled from reusable sections. Every print is a candidate until successfully sliced and physically validated.
+
+## Map tray
+
+Build the dungeon as you explore: place each room or corridor into the black tray's universal locating grid; unexplored cells remain dark. Six tray sections are a proposed split at the candidate one-inch pitch. Exact pitch, connector geometry, section count and final footprint remain subject to physical tests. See [ENGINEERING.md](ENGINEERING.md).
 
 ## Current status
 
