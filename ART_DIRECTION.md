@@ -16,5 +16,8 @@ Rob has ordered these four colors. Exact filament identity/calibration and slot 
 
 Architectural pieces should be playable before being decorative. Keep permanent ornamentation mostly at edges; place valuable painted scatter independently. Avoid tall walls hiding minis or thin spires that snag fingers. Removable decorative scatter can accept mixed transition colors.
 
+## The dungeon emerges from darkness
+The reusable map tray is matte black, restrained and utilitarian. Unexplored cells stay black; four-color room and corridor modules are placed as exploration reveals them. Keep the locating geometry unobtrusive and tray seams flush. No mandatory decorative filler for unexplored spaces. A generation concept showed the initial wall and stone styling, not the approved tray mechanics or a real print.
+
 ## Future companion line
 Goblin Toe Monster Foundry, under the same playful brand: 0.2 mm nozzle, four-color encounter packs, chunky expressive shapes and sculpted shadow detail. Keep it separate from the 0.4 mm terrain profiles. Existing painted heroes stay the visual stars. Concept sheets are visual references only, not evidence of printable detail.
