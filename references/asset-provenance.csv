@@ -1,0 +1,10 @@
+id,creator,asset,source_url,reported_license,exact_version_verified,download_sha256,status,modifications,notes
+OF001,Devon Jones,OpenForge Stone Dungeon Tiles,https://pinshape.com/items/21104-3d-printed-openforge-stone-dungeon-tiles,CC-BY-SA,no,,candidate,,Confirm exact license version and component rights
+OF002,Devon Jones,OpenForge Stone Dungeon Corner,https://pinshape.com/items/21101-3d-printed-openforge-stone-dungeon-corner,CC-BY-SA,no,,candidate,,Confirm exact license version and component rights
+OF003,Devon Jones,OpenForge Stone Dungeon Corridor,https://pinshape.com/items/21080-3d-printed-openforge-stone-dungeon-corridor,CC-BY-SA,no,,candidate,,Confirm exact license version and component rights
+Q001,Quaternius,Modular Dungeons 2019,https://quaternius.com/packs/modulardungeon.html,CC0,no,,candidate,,Creator page states CC0; verify archive and mesh
+Q002,Quaternius,Ultimate Modular Ruins,https://quaternius.com/packs/ultimatemodularruins.html,CC0,no,,candidate,,Creator page states CC0; verify archive and mesh
+Q003,Quaternius,Modular Dungeon 2018,https://quaternius.com/packs/medievaldungeon.html,CC0,no,,candidate,,Creator page states CC0; verify archive and mesh
+CL001,Evandro Teixeira,CruxLink,https://www.reddit.com/r/3DPrintedTerrain/comments/1l6tcy4/,CC-BY-SA (reported),no,,research_only,,Confirm original listing and separate connector licenses
+Q004,Quaternius,Ultimate Monsters,https://quaternius.com/packs/ultimatemonsters.html,CC0,no,,future_candidate,,Game assets not validated for printing
+K001,keredsculpts,Goblin,https://pinshape.com/items/43914,CC0,no,,future_candidate,,Multipart figure; check actual license and print geometry
