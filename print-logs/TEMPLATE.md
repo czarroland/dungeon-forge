@@ -16,7 +16,9 @@
 - Total filament (g):
 - Estimated time / actual elapsed time:
 - Accepted modules and scatter / rejects:
-- Measured connector clearance, fit, repeated coupling/disengagement, rocking:
+- Tray pitch / section footprint / outer boundary / seam flatness:
+- Measured tray connector and underside locator clearances, fit, retention, repeated coupling/disengagement, rocking:
+- Drop-in/lift-out, rotations, seam-spanning placements, aligned exits and adjacent module collisions:
 - Hero and monster base clearance / stability:
 - Visible color bleed, layer defects, underside ID:
 - Comparison to baseline (total grams per accepted module and time):
