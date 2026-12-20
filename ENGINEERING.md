@@ -30,11 +30,19 @@ A2L manufacturer announcement: https://blog.bambulab.com/bambu-lab-a2l-creative-
 Proposed component boundaries: layout schema -> independent foundation/interface -> licensed or procedural surface motifs -> segmented masonry and detail -> four region solids -> mesh/clearance validation -> STL + material-aware 3MF -> Bambu Studio plate pack.
 - Input: millimeters, versioned footprint mask, exit locations/orientation, wall profile, palette, detail seed, source asset IDs, finish theme.
 - Reuse meshes only after provenance and mesh validation; strip old bases and clips; position actual solid surfaces instead of expecting painted textures or game material shaders to print.
-- Maintain deterministic geometry; use Blender Python for mesh processing, select a robust CAD or geometry backend for mechanical components after a local capability check. No dependency is selected or installed yet.
+- Maintain deterministic geometry; use the selected Blender/SolidCraft MCP workflow and associated scripting after a local capability check. No dependency installation or MCP execution has been verified yet.
 - Four shell/material regions must compose one watertight physical module, without non-manifold surfaces, unintentional overlapping volumes, zero-thickness detail, disconnected islands, or unprintably thin features. Validate triangle integrity, normals, box dimensions, separate material meshes, union/interface, connector and miniature clearance. Use repeatable test renders and numerical geometry tests.
 - Geometry-only STL export (millimeters) plus per-region meshes if useful. Standard 3MF supports material properties but is not guaranteed to carry Bambu-specific plate/profile/AMS mapping; import as one multipart object, confirm actual filament assignment and collision-free packing. Export/reopen the Bambu Studio project and verify colors/scale before publishing.
 
 3MF specification: https://github.com/3MFConsortium/spec_core/blob/master/3MF%20Core%20Specification.md
+
+## Blender + SolidCraft implementation workflow
+Rob selected Blender MCP and SolidCraft MCP as the intended authoring and engineering toolchain. Their actual installed versions, supported operations and interop formats must be checked locally before work. Separate appearance from fit-critical geometry:
+1. SolidCraft MCP: establish versioned parametric datum, foundation/interlock, threshold, footprint, connector coupons and dimensional reference solids if supported.
+2. Blender MCP: inspect and adapt existing approved geometry; isolate surface stonework, remove incompatible bases and connectors, incorporate motifs within the CAD envelope, build four named material regions, render and evaluate.
+3. Round-trip via a verified supported format with explicit units and scale calibration; retain editable CAD and .blend source, original source references, transformation history and export scripts. Keep connector geometry dimensionally controlled when performing Blender mesh operations.
+4. Validate watertight geometry, region boundaries, dimensions, overhangs, clearances and fit. Use actual Bambu Studio installed profiles for multipart object import, physical spool assignment, packing and flush comparison.
+5. Record actual MCP capabilities, versions, outputs and reproducibility instructions; do not claim a live local tool was tested when it wasn't.
 
 ## Purge and plate economics
 - Prefer grouping colors vertically and batching compatible objects by layer. Minimize color transitions without sacrificing appearance. Same palette for every object on a plate.
