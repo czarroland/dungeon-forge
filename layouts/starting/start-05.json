@@ -1,0 +1,124 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "start-5",
+ "table": "start",
+ "roll": 5,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  3,
+  6
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   2,
+   4
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   2,
+   5
+  ],
+  [
+   2,
+   6
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   1,
+   5
+  ],
+  [
+   0,
+   5
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   1,
+   2
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    0,
+    0
+   ],
+   "side": "N",
+   "type": "entrance"
+  },
+  {
+   "cell": [
+    1,
+    0
+   ],
+   "side": "N",
+   "type": "entrance"
+  },
+  {
+   "cell": [
+    2,
+    0
+   ],
+   "side": "N",
+   "type": "entrance"
+  },
+  {
+   "cell": [
+    0,
+    4
+   ],
+   "side": "W",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    2,
+    4
+   ],
+   "side": "E",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    1,
+    5
+   ],
+   "side": "S",
+   "type": "opening"
+  }
+ ],
+ "notes": "Funnel narrowing into a 1-wide stem with a crossbar.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

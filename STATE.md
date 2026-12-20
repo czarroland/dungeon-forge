@@ -1,12 +1,12 @@
-# Current project state — 2026-12-19
+# Current project state — 2026-12-20
 
 Private repo czarroland/dungeon-forge; separate from digital four-against-darkness repository. Parent brand Play With Yourself Systems, tagline Always on the edge of adventure. Terrain line Goblin Forge; future miniature line Goblin Toe Monster Foundry.
 
 ## Milestones
 - M0 repository/docs/research: documented in README, AGENTS, ENGINEERING, ART_DIRECTION, candidate asset register. No generator implemented yet.
-- M1 layout schema and original playable design: pending. Six starting and 36 d66-indexed original layouts are the collection objective; not copies of published charts.
-- M2 tray interface and four-material geometry engine: pending.
-- M3 Plate 000 physical engineering validation: pending. First priority.
+- M1 layout schema: done, unverified. Schema `dungeon-forge/layout/1`; all 42 chart shapes (6 starting + 36 d66) transcribed from Rob's rulebook into `layouts/` by Rob's decision; contact sheet `renders/layouts_contact_sheet.png`. Every file `verified: false` until Rob checks it against the book. d66-34 adapted (circle centred on a square).
+- M2 tray interface and four-material geometry engine: first pass. Interface v0 (`generator/interface_v0.json`), SolidCraft envelope generator (`generator/envelope_ts.py`), Blender four-region detailer (`generator/blender_module.py`), Bambu plate builder (`tools/bambu_plate.py`). Polygon outlines only; rounded corners and circles still refused.
+- M3 Plate 000: geometry built and sliced (terrain 4-colour plate + baseline + black tray/coupon plate), see `plates/000-engineering-validation/`. Not printed.
 - M4 Plate 001 The Forgotten Crypt: pending; proposed five original modules and two scatter objects after successful Plate 000.
 - M5 complete collection and test logs: pending.
 - M6 themed expansions and separate 0.2 mm Goblin Toe pipeline: pending.
@@ -32,3 +32,16 @@ Rob purchased matte black, white, slate grey and beige PLA. Current painted hero
 
 ## Outstanding
 Exact installed slicer version, spool profiles, actual base dimensions, edition map boundary, tray pitch, tray seam/locator tolerance, section split, nominal vs printable area, material assignment round-trip, asset rights at exact-file level/mesh suitability, print statistics and physical prototypes are all unverified. No STL, 3MF, imported mesh or device changes have been made.
+
+## Decisions 2026-12-20
+
+- Grid pitch 38.1 mm (1.5 in), chosen by Rob so 1-wide corridors stay playable with 6 mm walls inside the footprint: 25.8 mm clear. Rob's bases go up to 32 mm: those fit rooms (2+ cells) but **not** 1-wide corridors. Open: thinner walls, 2 in pitch, or accept.
+- Map tray at 38.1 mm: 20 x 28 cells = 762 x 1066.8 mm interior; at 7-cell sections that is 3 x 4 = 12 A2L sections (recompute and validate before printing a tray).
+- Colour by height bands to keep changes low: black foundation/mortar < 6.4 mm; slate walls and flagstones; beige capstones, worn stones, thresholds; white bones on the floor. Every module uses all four colours, no paint.
+- Room layouts follow the 4AD chart (see AGENTS.md).
+
+## Outstanding
+- Rob to verify the 42 layouts against the book and the contact sheet.
+- Masonry is regular coursed brick; the references call for irregular stone blocks, chunky caps, pilasters and arched doors (ART_DIRECTION.md).
+- Rounded/circular layouts (start-3, d66-25, d66-34, d66-36) need envelope support.
+- Physical print of Plate 000; then lock clearance and pitch.

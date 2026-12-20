@@ -1,0 +1,100 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "d66-45",
+ "table": "d66",
+ "roll": 45,
+ "kind": "corridor",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  6,
+  5
+ ],
+ "outline": [
+  [
+   2,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   6,
+   2
+  ],
+  [
+   6,
+   3
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   2,
+   5
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   2,
+   2
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    2,
+    0
+   ],
+   "side": "N",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    2,
+    4
+   ],
+   "side": "S",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    0,
+    2
+   ],
+   "side": "W",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    5,
+    2
+   ],
+   "side": "E",
+   "type": "opening"
+  }
+ ],
+ "notes": "Crossroads.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

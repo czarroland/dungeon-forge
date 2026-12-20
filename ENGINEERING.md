@@ -8,7 +8,7 @@
 | Filament | Four ordinary matte PLAs, 1.75 mm | User specified |
 | Nozzle | 0.4 mm | User specified |
 | Map | 20 × 28 cells | Tray architecture approved; confirm edition-specific dimensions |
-| Grid pitch | 25.4 mm candidate (not guaranteed clear width) | Test against actual miniature bases |
+| Grid pitch | 38.1 mm (1.5 in), Rob 2026-12-20; 1-wide corridor 25.8 mm clear | Fits 25 mm bases, not 32 mm in corridors; test |
 | Tray | Reusable black, interlocking sections, drop-in locating grid | Approved architecture; section count and detail unvalidated |
 | Foundation | 6 mm | Proposed, not validated |
 | Wall height above floor | 14 mm | Proposed, not validated |

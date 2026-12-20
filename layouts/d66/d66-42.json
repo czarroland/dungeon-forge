@@ -1,0 +1,68 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "d66-42",
+ "table": "d66",
+ "roll": 42,
+ "kind": "corridor",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  3,
+  4
+ ],
+ "outline": [
+  [
+   2,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   2,
+   2
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    2,
+    0
+   ],
+   "side": "N",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    0,
+    3
+   ],
+   "side": "S",
+   "type": "opening"
+  }
+ ],
+ "notes": "",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

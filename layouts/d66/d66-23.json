@@ -1,0 +1,68 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "d66-23",
+ "table": "d66",
+ "roll": 23,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  7,
+  4
+ ],
+ "outline": [
+  [
+   0,
+   1
+  ],
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   7,
+   0
+  ],
+  [
+   7,
+   4
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   0,
+   2
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    0,
+    1
+   ],
+   "side": "W",
+   "type": "door"
+  },
+  {
+   "cell": [
+    6,
+    1
+   ],
+   "side": "E",
+   "type": "door"
+  }
+ ],
+ "notes": "4-square corridor west of a 3x4 room.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

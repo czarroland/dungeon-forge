@@ -1,0 +1,98 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "d66-25",
+ "table": "d66",
+ "roll": 25,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  6,
+  4
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   1
+  ],
+  [
+   6,
+   1
+  ],
+  [
+   6,
+   2
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   0,
+   4
+  ]
+ ],
+ "rounded": [
+  {
+   "vertex": [
+    0,
+    0
+   ],
+   "r": 0.7
+  },
+  {
+   "vertex": [
+    3,
+    0
+   ],
+   "r": 0.7
+  },
+  {
+   "vertex": [
+    3,
+    4
+   ],
+   "r": 0.7
+  },
+  {
+   "vertex": [
+    0,
+    4
+   ],
+   "r": 0.7
+  }
+ ],
+ "exits": [
+  {
+   "cell": [
+    0,
+    1
+   ],
+   "side": "W",
+   "type": "door"
+  },
+  {
+   "cell": [
+    5,
+    1
+   ],
+   "side": "E",
+   "type": "opening"
+  }
+ ],
+ "notes": "Room corners rounded.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

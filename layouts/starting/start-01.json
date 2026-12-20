@@ -1,0 +1,68 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "start-1",
+ "table": "start",
+ "roll": 1,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  7,
+  2
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   7,
+   0
+  ],
+  [
+   7,
+   2
+  ],
+  [
+   0,
+   2
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    0,
+    0
+   ],
+   "side": "N",
+   "type": "door"
+  },
+  {
+   "cell": [
+    3,
+    0
+   ],
+   "side": "N",
+   "type": "door"
+  },
+  {
+   "cell": [
+    6,
+    0
+   ],
+   "side": "N",
+   "type": "door"
+  },
+  {
+   "cell": [
+    3,
+    1
+   ],
+   "side": "S",
+   "type": "entrance_door"
+  }
+ ],
+ "notes": "Entrance flare below the south door.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

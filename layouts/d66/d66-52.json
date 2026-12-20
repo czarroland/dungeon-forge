@@ -1,0 +1,116 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "d66-52",
+ "table": "d66",
+ "roll": 52,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  5,
+  5
+ ],
+ "outline": [
+  [
+   1,
+   0
+  ],
+  [
+   2,
+   0
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   3,
+   1
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   5,
+   2
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   2,
+   4
+  ],
+  [
+   2,
+   5
+  ],
+  [
+   1,
+   5
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   1
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    1,
+    0
+   ],
+   "side": "N",
+   "type": "door"
+  },
+  {
+   "cell": [
+    0,
+    2
+   ],
+   "side": "W",
+   "type": "door"
+  },
+  {
+   "cell": [
+    4,
+    2
+   ],
+   "side": "E",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    1,
+    4
+   ],
+   "side": "S",
+   "type": "opening"
+  }
+ ],
+ "notes": "",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

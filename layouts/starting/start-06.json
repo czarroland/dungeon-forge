@@ -1,0 +1,76 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "start-6",
+ "table": "start",
+ "roll": 6,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  6,
+  4
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   6,
+   0
+  ],
+  [
+   6,
+   1
+  ],
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   0,
+   1
+  ]
+ ],
+ "exits": [
+  {
+   "cell": [
+    2,
+    3
+   ],
+   "side": "S",
+   "type": "entrance_door"
+  },
+  {
+   "cell": [
+    3,
+    3
+   ],
+   "side": "S",
+   "type": "entrance_door"
+  }
+ ],
+ "notes": "Double entrance door on the south.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

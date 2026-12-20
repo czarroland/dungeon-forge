@@ -1,0 +1,61 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "d66-34",
+ "table": "d66",
+ "roll": 34,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  8,
+  5.0
+ ],
+ "outline": [
+  [
+   0,
+   2
+  ],
+  [
+   8,
+   2
+  ],
+  [
+   8,
+   3
+  ],
+  [
+   0,
+   3
+  ]
+ ],
+ "circles": [
+  {
+   "center": [
+    4.5,
+    2.5
+   ],
+   "r": 2.5
+  }
+ ],
+ "exits": [
+  {
+   "cell": [
+    0,
+    2
+   ],
+   "side": "W",
+   "type": "door"
+  },
+  {
+   "cell": [
+    7,
+    2
+   ],
+   "side": "E",
+   "type": "door"
+  }
+ ],
+ "notes": "Circular room. ADAPTED: in the book the corridors sit half a square off the grid; here the circle (5 across) is centred on a square so the corridors align with the tray.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}

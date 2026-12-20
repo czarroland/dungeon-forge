@@ -1,0 +1,116 @@
+{
+ "schema": "dungeon-forge/layout/1",
+ "id": "start-3",
+ "table": "start",
+ "roll": 3,
+ "kind": "room",
+ "units": "cell",
+ "axes": "x right, y down, origin top-left",
+ "size": [
+  7,
+  3
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   6,
+   2
+  ],
+  [
+   6,
+   0
+  ],
+  [
+   7,
+   0
+  ],
+  [
+   7,
+   3
+  ],
+  [
+   0,
+   3
+  ]
+ ],
+ "rounded": [
+  {
+   "vertex": [
+    0,
+    3
+   ],
+   "r": 1
+  },
+  {
+   "vertex": [
+    7,
+    3
+   ],
+   "r": 1
+  }
+ ],
+ "exits": [
+  {
+   "cell": [
+    0,
+    0
+   ],
+   "side": "N",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    3,
+    0
+   ],
+   "side": "N",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    6,
+    0
+   ],
+   "side": "N",
+   "type": "opening"
+  },
+  {
+   "cell": [
+    3,
+    2
+   ],
+   "side": "S",
+   "type": "entrance"
+  }
+ ],
+ "notes": "Three prongs; entrance flare below the middle.",
+ "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
+ "verified": false
+}
