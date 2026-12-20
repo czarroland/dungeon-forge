@@ -1,4 +1,4 @@
-# Engineering mandate v1.0 — terrain first
+# Engineering mandate v1.1 — tray-first terrain
 
 ## Target parameters
 | Parameter | Target | Status |
@@ -7,7 +7,9 @@
 | Build volume | 330 × 320 × 325 mm | Vendor nominal; use installed slicer profile and actual printable area |
 | Filament | Four ordinary matte PLAs, 1.75 mm | User specified |
 | Nozzle | 0.4 mm | User specified |
-| Grid | 25.4 mm clear playable cell | Design target |
+| Map | 20 × 28 cells | Tray architecture approved; confirm edition-specific dimensions |
+| Grid pitch | 25.4 mm candidate (not guaranteed clear width) | Test against actual miniature bases |
+| Tray | Reusable black, interlocking sections, drop-in locating grid | Approved architecture; section count and detail unvalidated |
 | Foundation | 6 mm | Proposed, not validated |
 | Wall height above floor | 14 mm | Proposed, not validated |
 | Wall thickness | 6 mm | Proposed, not validated |
@@ -19,15 +21,26 @@
 
 A2L manufacturer announcement: https://blog.bambulab.com/bambu-lab-a2l-creative-playground-extra-large/ . Nominal dimensions do not establish usable plate area after edge margins, purge tower and machine-specific constraints.
 
+## Map tray architecture (approved 2026-12-19)
+
+Rob approved the tray-first architecture: a reusable, black, modular map-boundary tray is the physical equivalent of the mapping sheet. Drop complete room/corridor prints into its locating grid during exploration, one at a time; unoccupied cells remain dark. Tray sections interlock with one another, not necessarily the room modules. The room-to-room interlock formerly proposed is superseded by a shared underside-to-tray interface. Architecture remains one piece per terrain module, without clips, magnets, glue, mandatory painting or post-assembly of the module itself.
+
+- Map target: 20 × 28 cells (560), matching the commonly documented Four Against Darkness recommended grid; confirm against Rob's edition before finalizing. Reference: https://marklord.info/2021/09/14/four-against-darkness-graph-paper-20-squares-by-28-squares/
+- Candidate pitch 25.4 mm (1 in), giving nominal map interior 508 × 711.2 mm (20 × 28 in). This is pitch, NOT a promise of 25.4 mm clear standing area inside walls. Border and interlock may add external dimensions. Pitch is unresolved: measure the physical miniature bases and test 6 mm walls and door clearance; consider thinner walls, alternate wall placement or a larger pitch if needed, then recalculate all tray dimensions and section count.
+- At 25.4 mm pitch, candidate six-section layout is 2 columns of 10 cells × 3 rows of 9, 9 and 10 cells (254 × 228.6 or 254 mm per section, excluding the edge envelope). A2L nominal bed is 330 × 320 mm; actual profile, edge features, seam and printer margins must be checked. Do not print the full tray before validation.
+- Use black-only PLA for tray sections where practical. Make the tray rigid, flat, thin/light enough for handling and storage, with a readable boundary and discreet cell indexing if useful. Consider a shallow regular locator pattern and underside keys sized for lift-out and rotation, with no compulsory hardware. Keep the map datum continuous at section seams; avoid cross-seam steps or unsupported spanning rooms. The exact locating/section connector geometry is not selected yet.
+- Rooms and corridors: independent complete drop-in modules with footprints aligned to the common pitch, underside identification, same threshold level, clear exits, stable feet, and sufficient clearance to remove a single module without disrupting neighboring rooms or the tray. Check rotations, footprints crossing tray seams, adjacent exposed walls, collisions, and play space. Keep decorative features away from fit-critical surfaces.
+- Start Plate 000 with small black tray sections that mate across a seam, locator clearance coupons, at least one corridor and one room, including a seam-spanning and rotated test arrangement. Use single-color parts for tray proof and the intended four-color module palette for terrain proof. Investigate fit, flatness, retention, lift-out, base clearance and tolerance before freezing interface or ramping production.
+
 ## Mechanical interface
 - Define interior playable grid separately from external wall thickness/interface envelope. Never deduct a wall or decorative feature from promised clear cell without calling it out. Measure hero and monster base diameters before locking clearances, especially near doors. Target a genuinely flat standing surface even when flagstones have relief.
-- Establish shared threshold datum, floor top Z, edge profile and side mating polarity; rotate/join modules with aligned room exits, no step or unintended gap. Prefer support-free integral captive geometry with no separate hardware; evaluate shallow keyed tongue/groove and non-brittle alternatives using tolerance coupons.
+- Establish shared tray and threshold datums, floor top Z, tray-section edge profile and underside locating pattern; rotate/drop modules into the tray with aligned room exits, no step or unintended gap. Prefer support-free integral geometry with no separate hardware; evaluate tray seam connectors and underside locating features separately using tolerance coupons.
 - Starting coupon experiment: vary clearance per mating side at 0.15, 0.20, 0.25, 0.30 and 0.35 mm. These are trial values, not working tolerances. Label underside. Measure printed coupons (not only CAD), record force, repeat-connect wear, rocking, retention and how easily tiles can be lifted apart. No aggressive scaling of connector dimensions to solve appearance problems.
-- Prevent protrusions outside module envelope except controlled mating features; allow access to lift tiles. Geometry may need smaller integrated walls, fillets or chamfers after prints.
+- Prevent terrain protrusions outside the grid-aligned footprint except verified underside locating features; restrict seam connectors to tray sections; allow access to lift tiles. Geometry may need smaller integrated walls, fillets or chamfers after prints.
 - Each architectural module needs a durable engraved ID underneath, not on playable surface. Keep scatter removable.
 
 ## Geometry compiler
-Proposed component boundaries: layout schema -> independent foundation/interface -> licensed or procedural surface motifs -> segmented masonry and detail -> four region solids -> mesh/clearance validation -> STL + material-aware 3MF -> Bambu Studio plate pack.
+Proposed component boundaries: layout schema + tray pitch/section schema -> independent tray/foundation/interface -> licensed or procedural surface motifs -> segmented masonry and detail -> four region solids -> mesh/clearance validation -> STL + material-aware 3MF -> Bambu Studio plate pack.
 - Input: millimeters, versioned footprint mask, exit locations/orientation, wall profile, palette, detail seed, source asset IDs, finish theme.
 - Reuse meshes only after provenance and mesh validation; strip old bases and clips; position actual solid surfaces instead of expecting painted textures or game material shaders to print.
 - Maintain deterministic geometry; use the selected Blender/SolidCraft MCP workflow and associated scripting after a local capability check. No dependency installation or MCP execution has been verified yet.
@@ -38,7 +51,7 @@ Proposed component boundaries: layout schema -> independent foundation/interface
 
 ## Blender + SolidCraft implementation workflow
 Rob selected Blender MCP and SolidCraft MCP as the intended authoring and engineering toolchain. Their actual installed versions, supported operations and interop formats must be checked locally before work. Separate appearance from fit-critical geometry:
-1. SolidCraft MCP: establish versioned parametric datum, foundation/interlock, threshold, footprint, connector coupons and dimensional reference solids if supported.
+1. SolidCraft MCP: establish versioned parametric datum, tray section/interlock, foundation/underside locator, threshold, footprint, connector coupons and dimensional reference solids if supported.
 2. Blender MCP: inspect and adapt existing approved geometry; isolate surface stonework, remove incompatible bases and connectors, incorporate motifs within the CAD envelope, build four named material regions, render and evaluate.
 3. Round-trip via a verified supported format with explicit units and scale calibration; retain editable CAD and .blend source, original source references, transformation history and export scripts. Keep connector geometry dimensionally controlled when performing Blender mesh operations.
 4. Validate watertight geometry, region boundaries, dimensions, overhangs, clearances and fit. Use actual Bambu Studio installed profiles for multipart object import, physical spool assignment, packing and flush comparison.
@@ -54,4 +67,4 @@ Rob selected Blender MCP and SolidCraft MCP as the intended authoring and engine
 Source: Bambu Lab support notes, https://forum.bambulab.com/t/flush-filament-into-objects-and-infill/109720 ; official linked wiki https://wiki.bambulab.com/en/software/bambu-studio/reduce-wasting-during-filament-change (wiki could not be fetched in research; verify in installed slicer).
 
 ## Acceptance gate
-Production-ready requires: documented original or approved asset provenance, dimensions/orientation/mating verified, physical base clearance, valid fused material regions, no unintended collisions, successful real slicer preview with four slot assignments, documented material/time and a successful test print on the target printer. Record failures as failures. Simulated renders and reference images are aesthetic targets only.
+Production-ready requires: confirmed playable pitch, mating tray sections and lift-out/rotation/seam-spanning module tests, plus documented original or approved asset provenance, dimensions/orientation/mating verified, physical base clearance, valid fused material regions, no unintended collisions, successful real slicer preview with four slot assignments, documented material/time and a successful test print on the target printer. Record failures as failures. Simulated renders and reference images are aesthetic targets only.
