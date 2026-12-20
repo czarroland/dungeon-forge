@@ -9,14 +9,12 @@ pocket clearance 0.3 mm radial. Everything here is an estimate from Bambu Studio
 
 | Plate | Contents | Slots | Est. time | Model g | Tower g | Purge g | Total g | Useful |
 |---|---|---|---|---|---|---|---|---|
-| `terrain/` (flush into infill ON) | d66-21 room 3x3, d66-12 corridor 3x1 | 1 black, 2 slate, 3 beige, 4 white | 4 h 38 m | 132.75 | 5.67 | 4.94 | 143.35 | 92.6 % |
-| `baseline/` (flush into infill OFF) | same | same | 4 h 39 m | 132.74 | 5.70 | 6.15 | 144.60 | 91.8 % |
+| `terrain/` (flush into infill ON) | d66-21 room 3x3, d66-12 corridor 3x1 (styled modules from `exports/modules/`) | 1 black, 2 slate, 3 beige, 4 white | 5 h 08 m | 135.73 | 5.56 | 4.97 | 146.26 | 92.8 % |
+| `baseline/` (flush into infill OFF) | same | same | 5 h 09 m | 135.73 | 5.61 | 6.15 | 147.50 | 92.0 % |
 | `black/` | tray test sections A+B (3x3 each, seam), coupons 0.15/0.20/0.25/0.30/0.35 | 1 black | 2 h 10 m | 79.57 | 0 | 0 | 79.57 | 100 % |
 
 Grams are from `tools/gcode_budget.py` (G-code extrusion by slot and phase).
-Bambu's own result.json totals: terrain 137.75 g, baseline 138.96 g. 20 colour changes
-on the terrain plate. Flush into infill saved about 1.2 g here (few changes, little
-infill in the white layers).
+20 colour changes on the terrain plate. Flush into infill saved about 1.2 g here (few changes, little infill in the white layers).
 
 ## Geometry checks (automated)
 

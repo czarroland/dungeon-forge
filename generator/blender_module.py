@@ -1,38 +1,42 @@
 """Blender (5.x, background): turn a SolidCraft module envelope into four printable
-colour regions.
+colour regions in the reference style (irregular stone, chunky chipped caps,
+pilasters, gate posts, bevelled and cracked flagstones, bones).
 
 flatpak run org.blender.Blender -b -P $REPO/generator/blender_module.py -- \
-    ENVELOPE.stl LAYOUT.json OUT_PREFIX [--seed 1]
+    ENVELOPE.stl LAYOUT.json OUT_PREFIX [--seed N]
 
-Regions (one closed mesh each, touching but not overlapping):
-  black  foundation + tray pockets, underside ID engraved
-  slate  walls (course grooves + staggered joints), door jambs, flagstones
-  beige  capstones (with small inner overhang), worn flagstones, door thresholds
+Regions (closed meshes, touching but not overlapping):
+  black  foundation with tray pockets, underside ID engraved
+  slate  walls (irregular courses, staggered joints, recessed blocks), pilasters,
+         gate posts, flagstones
+  beige  capstones (segmented, chipped), pilaster and post caps, worn
+         flagstones, door thresholds
   white  bones on the floor (rooms 2-4, corridors 1)
-Writes OUT_PREFIX_{black,slate,beige,white}.stl, OUT_PREFIX.stl (all), .blend,
-_preview.png and _checks.json. Absolute paths only (flatpak).
+Writes OUT_PREFIX_{black,slate,beige,white}.stl, OUT_PREFIX.stl, .blend,
+_preview.png, _top.png and _checks.json. Absolute paths only (flatpak).
 """
 import sys, os, json, math, random, argparse
+from collections import defaultdict
 import bpy, bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ap = argparse.ArgumentParser()
 ap.add_argument("envelope"); ap.add_argument("layout"); ap.add_argument("out")
-ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--seed", type=int, default=None)
 a = ap.parse_args(argv)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from envelope_ts import inset, world, IF  # same polygon maths as the envelope
+import geom
+from geom import IF, P, g, F, t, FLOOR, TOP, inset, area, clean
 
-P = IF["pitch_mm"]; g = IF["footprint_clearance_mm"]; F = IF["foundation_top_mm"]
-t = IF["wall_thickness_mm"]; FH = IF["flagstone_height_mm"]; MG = IF["mortar_gap_mm"]
-FLOOR = F + FH; TOP = FLOOR + IF["wall_height_above_floor_mm"]; CAP = IF["capstone_height_mm"]
-COURSE = IF["masonry_course_mm"]; GD = IF["masonry_groove_depth_mm"]
-rng = random.Random(a.seed)
-L = json.load(open(a.layout))
+CAP = IF["capstone_height_mm"]; MG = IF["mortar_gap_mm"]; GD = IF["masonry_groove_depth_mm"]
+COURSES = IF["masonry_course_choices_mm"]; BEV = IF["flagstone_bevel_mm"]
+L = geom.load(a.layout)
+seed = a.seed if a.seed is not None else L.get("style_seed", sum(ord(c) for c in L["id"]))
+rng = random.Random(seed)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -40,30 +44,50 @@ sc.unit_settings.system = "METRIC"; sc.unit_settings.scale_length = 0.001
 coll = sc.collection
 
 
-# ---------------------------------------------------------------- helpers
+# ------------------------------------------------------------------ mesh helpers
+def mesh_obj(name, verts, faces):
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    o = bpy.data.objects.new(name, me); coll.objects.link(o)
+    bm = bmesh.new(); bm.from_mesh(me)
+    ng = [f for f in bm.faces if len(f.verts) > 4]        # concave caps: ear-clip them ourselves
+    if ng: bmesh.ops.triangulate(bm, faces=ng, quad_method="BEAUTY", ngon_method="EAR_CLIP")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    return o
+
+
 def prism(name, poly, z0, z1):
-    bm = bmesh.new()
-    vs = [bm.verts.new((x, y, z0)) for x, y in poly]
-    f = bm.faces.new(vs)
-    bmesh.ops.extrude_face_region(bm, geom=[f])
-    top = [v for v in bm.verts if abs(v.co.z - z0) < 1e-9 and v not in vs]
-    for v in bm.verts:
-        if v not in vs: v.co.z = z1
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    o = bpy.data.objects.new(name, me); coll.objects.link(o); return o
+    n = len(poly)
+    v = [(x, y, z0) for x, y in poly] + [(x, y, z1) for x, y in poly]
+    f = [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    return mesh_obj(name, v, f)
 
 
 def box(name, x0, y0, z0, x1, y1, z1):
     return prism(name, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1)
 
 
-def obox(name, c, u, w, d, z0, z1):
-    """Box centred at c (2D) with half-extent w along unit u and d across it."""
+def frustum(name, x0, y0, x1, y1, z0, z1, b):
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+         (x0 + b, y0 + b, z1), (x1 - b, y0 + b, z1), (x1 - b, y1 - b, z1), (x0 + b, y1 - b, z1)]
+    f = [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    return mesh_obj(name, v, f)
+
+
+def obox(name, c, u, hl, hw, z0, z1):
+    """Box centred at 2D c, half-length hl along unit u, half-width hw across."""
     n = (-u[1], u[0])
-    pts = [(c[0] + sx * w * u[0] + sy * d * n[0], c[1] + sx * w * u[1] + sy * d * n[1])
+    pts = [(c[0] + sx * hl * u[0] + sy * hw * n[0], c[1] + sx * hl * u[1] + sy * hw * n[1])
            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     return prism(name, pts, z0, z1)
+
+
+def chip(name, c3, u, s):
+    """Cube of side s rotated 45 deg about edge direction u, centred on c3 (notches an edge)."""
+    U = Vector((u[0], u[1], 0)).normalized(); N = Vector((-U.y, U.x, 0)); Z = Vector((0, 0, 1))
+    A = (N + Z).normalized() * s / 2; B = (Z - N).normalized() * s / 2; Cc = U * s * 0.8
+    v = [tuple(Vector(c3) + sx * Cc + sy * A + sz * B) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    f = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
+    return mesh_obj(name, v, f)
 
 
 def join(objs, name):
@@ -89,12 +113,8 @@ def copy(o, name):
     c = o.copy(); c.data = o.data.copy(); c.name = name; coll.objects.link(c); return c
 
 
-def zslab(name, z0, z1, pad=50):
+def zslab(name, z0, z1, pad=60):
     return box(name, bx0 - pad, by0 - pad, z0, bx1 + pad, by1 + pad, z1)
-
-
-def dbg(tag, o):
-    if os.environ.get("DF_DEBUG"): print("DBG", tag, stats(o))
 
 
 def stats(o):
@@ -103,198 +123,341 @@ def stats(o):
     bm.free(); return v, nm
 
 
-# ---------------------------------------------------------------- envelope
+def point_in(polys, x, y):
+    inside = False
+    for poly in polys:
+        n = len(poly)
+        for i in range(n):
+            (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                inside = not inside
+    return inside
+
+
+def rdp(pts, eps):
+    """Ramer-Douglas-Peucker on a closed loop (keeps shape within eps mm)."""
+    def _r(seq):
+        if len(seq) < 3: return seq
+        (x1, y1), (x2, y2) = seq[0], seq[-1]; L_ = math.hypot(x2 - x1, y2 - y1) or 1e-9
+        dmax, idx = 0, 0
+        for i in range(1, len(seq) - 1):
+            d = abs((x2 - x1) * (y1 - seq[i][1]) - (x1 - seq[i][0]) * (y2 - y1)) / L_
+            if d > dmax: dmax, idx = d, i
+        return _r(seq[:idx + 1])[:-1] + _r(seq[idx:]) if dmax > eps else [seq[0], seq[-1]]
+    if len(pts) < 5: return pts
+    k = max(range(len(pts)), key=lambda i: math.dist(pts[0], pts[i]))
+    a_, b_ = _r(pts[:k + 1]), _r(pts[k:] + [pts[0]])
+    return clean(a_[:-1] + b_[:-1])
+
+
+def slice_loops(obj, z):
+    """Closed 2D loops where plane z cuts the mesh, oriented with material on the left."""
+    bm = bmesh.new(); bm.from_mesh(obj.data)
+    res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    adj = defaultdict(list)
+    for e in res["geom_cut"]:
+        if isinstance(e, bmesh.types.BMEdge):
+            p, q = e.verts; adj[p].append(q); adj[q].append(p)
+    loops, seen = [], set()
+    for v0 in list(adj):
+        if v0 in seen: continue
+        loop, prev, cur = [v0], None, v0; seen.add(v0)
+        while True:
+            nxt = [w for w in adj[cur] if w is not prev and (w is v0 or w not in seen)]
+            if not nxt: break
+            w = nxt[0]
+            if w is v0: break
+            loop.append(w); seen.add(w); prev, cur = cur, w
+        pts = rdp(clean([(p.co.x, p.co.y) for p in loop]), 0.05)
+        if len(pts) >= 3: loops.append(pts)
+    bm.free()
+    out = []
+    for lp in loops:   # material on the left
+        for i in range(len(lp)):
+            (x1, y1), (x2, y2) = lp[i], lp[(i + 1) % len(lp)]
+            Ln = math.hypot(x2 - x1, y2 - y1)
+            if Ln > 0.5: break
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2; nx, ny = -(y2 - y1) / Ln, (x2 - x1) / Ln
+        out.append(lp if point_in(loops, mx + nx * 0.05, my + ny * 0.05) else lp[::-1])
+    return out
+
+
+def ring(poly, d, z0, z1):
+    """Band between a loop and its inset into the material."""
+    inn, out = inset(poly, d), inset(poly, -0.3)   # start 0.3 mm out in the air: no slivers on curves
+    big, small = (out, inn) if abs(area(out)) > abs(area(inn)) else (inn, out)
+    return boolean(prism("rb", big, z0, z1), prism("rs", small, z0 - 1, z1 + 1), "DIFFERENCE")
+
+
+def walk(loop, spacing_fn, start):
+    """Yield (point, unit dir, segment index, s along loop) every spacing_fn() along the loop."""
+    n = len(loop); s_next = start; acc = 0.0
+    for i in range(n):
+        p0, p1 = Vector(loop[i]), Vector(loop[(i + 1) % n]); d = p1 - p0; Ln = d.length
+        if Ln < 1e-6: continue
+        u = d / Ln
+        while s_next < acc + Ln:
+            if min(s_next - acc, acc + Ln - s_next) >= 0.9:   # keep joints off bends
+                yield p0 + u * (s_next - acc), u, i, s_next
+            s_next += spacing_fn()
+        acc += Ln
+
+
+def repair(o):
+    """Close tiny defects left by booleans: merge, dissolve degenerate, fill small holes."""
+    if stats(o)[1] == 0: return 0
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=12)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(o.data); bm.free(); o.data.update()
+    return stats(o)[1]
+
+
+def safe_cut(target, groups, tag):
+    """Apply cutter groups one by one; undo any group that leaves open edges."""
+    skipped = 0
+    base_nm = stats(target)[1]
+    for grp in groups:
+        if not grp: continue
+        keep = target.data.copy()
+        boolean(target, join(grp, tag), "DIFFERENCE", self_=True)
+        if stats(target)[1] > base_nm:
+            old = target.data; target.data = keep; bpy.data.meshes.remove(old); skipped += 1
+        else:
+            bpy.data.meshes.remove(keep)
+    return skipped
+
+
+# ------------------------------------------------------------------ envelope + layout
 bpy.ops.wm.stl_import(filepath=a.envelope)
 env = bpy.context.selected_objects[0]; env.name = "Envelope"
 cs = [env.matrix_world @ Vector(c) for c in env.bound_box]
 bx0, by0 = min(c.x for c in cs), min(c.y for c in cs)
 bx1, by1 = max(c.x for c in cs), max(c.y for c in cs)
-ox = bx0 - g                                   # module grid origin in X (side-by-side layout)
-poly, Hc = world(L); poly = [(x + ox, y) for x, y in poly]
-Fg, In = inset(poly, g), inset(poly, g + t)
+ox = bx0 - g
+shapes, Hc, Wc = geom.shapes(L, ox)
+Fg = [inset(s, g) for s in shapes]
+In = [inset(s, g + t) for s in shapes]
+gaps = geom.gaps(L, ox)
 
-# exits: gap rectangles in the wall band, and their direction
-gaps = []
-for e in L["exits"]:
-    x, y = e["cell"]; X0, Y0 = ox + x * P, (Hc - y - 1) * P
-    lo, hi = g + t, P - g - t
-    if e["side"] == "N": r = (X0 + lo, Y0 + P - g - t, X0 + hi, Y0 + P - g)
-    elif e["side"] == "S": r = (X0 + lo, Y0 + g, X0 + hi, Y0 + g + t)
-    elif e["side"] == "E": r = (X0 + P - g - t, Y0 + lo, X0 + P - g, Y0 + hi)
-    else: r = (X0 + g, Y0 + lo, X0 + g + t, Y0 + hi)
-    gaps.append((e, r))
-
-# ---------------------------------------------------------------- black: foundation
+# ------------------------------------------------------------------ black: foundation + ID
 black = boolean(copy(env, "black"), zslab("cutF", -1, F), "INTERSECT")
-# underside ID, mirrored so it reads from below, centred in the first floor cell away from pockets
-bpy.ops.object.text_add(location=(0, 0, 0))
-txt = bpy.context.active_object; txt.data.body = L["id"].upper()
-txt.data.size = 4.5; txt.data.align_x = "CENTER"; txt.data.align_y = "CENTER"; txt.data.extrude = 0
-bpy.ops.object.convert(target="MESH")
-cx = sum(p[0] for p in In) / len(In); cy = sum(p[1] for p in In) / len(In)
-idw = txt.dimensions.x
-txt.scale = (-1, 1, 1) if idw < P - 12 else (-(P - 12) / idw, (P - 12) / idw, 1)
-bpy.ops.object.transform_apply(scale=True)
-bm = bmesh.new(); bm.from_mesh(txt.data)
-geom = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
-for v in [g_ for g_ in geom["geom"] if isinstance(g_, bmesh.types.BMVert)]: v.co.z = IF["underside_id_depth_mm"] + 0.2
-for v in bm.verts:
-    if v.co.z < 0.1: v.co.z = -0.2
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(txt.data); bm.free()
-# place in the cell containing the floor centroid, at the cell centre (pockets are at vertices)
-ccx = ox + (math.floor((cx - ox) / P) + 0.5) * P; ccy = (math.floor(cy / P) + 0.5) * P
-txt.location = (ccx, ccy, 0); bpy.ops.object.transform_apply(location=True)
-boolean(black, txt, "DIFFERENCE")
+idcell = None
+for j in range(Hc):
+    for i in range(Wc):
+        cx, cy = ox + (i + 0.5) * P, (j + 0.5) * P
+        if all(point_in(Fg, cx + dx, cy + dy) for dx in (-13, 0, 13) for dy in (-6, 0, 6)):
+            idcell = (cx, cy); break
+    if idcell: break
+if idcell:
+    bpy.ops.object.text_add(location=(0, 0, 0))
+    txt = bpy.context.active_object; txt.data.body = L["id"].upper()
+    txt.data.size = 4.5; txt.data.align_x = "CENTER"; txt.data.align_y = "CENTER"
+    bpy.ops.object.convert(target="MESH")
+    k = min(1.0, (P - 14) / max(txt.dimensions.x, 1e-6))
+    txt.scale = (-k, k, 1); bpy.ops.object.transform_apply(scale=True)
+    bm = bmesh.new(); bm.from_mesh(txt.data)
+    ext = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
+    for v in [e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)]: v.co.z = IF["underside_id_depth_mm"] + 0.2
+    for v in bm.verts:
+        if v.co.z < 0.1: v.co.z = -0.2
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(txt.data); bm.free()
+    txt.location = (idcell[0], idcell[1], 0); bpy.ops.object.transform_apply(location=True)
+    boolean(black, txt, "DIFFERENCE")
 
-# ---------------------------------------------------------------- walls
+# ------------------------------------------------------------------ walls, split slate / caps
 walls = boolean(copy(env, "walls"), zslab("cutW", F, TOP + 1), "INTERSECT")
-# split the clean envelope first: slate below the capstone course, beige above
-slate_walls = boolean(copy(walls, "slate_walls"), zslab("cutS", F - 1, TOP - CAP), "INTERSECT")
-caps = boolean(walls, zslab("cutC", TOP - CAP, TOP + 1), "INTERSECT"); caps.name = "caps"
-dbg("slate_walls", slate_walls); dbg("caps", caps)
-# door jambs: slate pilasters beside each door gap, on the room side, sunk 0.3 into the wall
-jambs, jamb_rects = [], []
-for e, (x0, y0, x1, y1) in gaps:
-    if e["type"] not in ("door", "entrance_door"): continue
-    jw, jd = IF["door_jamb_mm"][1], IF["door_jamb_mm"][0]
-    if e["side"] in "NS":
-        yy0, yy1 = (y0 - jd, y0 + 0.3) if e["side"] == "N" else (y1 - 0.3, y1 + jd)
-        jamb_rects += [(x0 - jw, yy0, x0, yy1), (x1, yy0, x1 + jw, yy1)]
-    else:
-        xx0, xx1 = (x0 - jd, x0 + 0.3) if e["side"] == "E" else (x1 - 0.3, x1 + jd)
-        jamb_rects += [(xx0, y0 - jw, xx1, y0), (xx0, y1, xx1, y1 + jw)]
-jambs = [box("j", r[0], r[1], F, r[2], r[3], TOP - CAP) for r in jamb_rects]
-jamb_obj = join(jambs, "jambs")
-# the jambs grown by half a mortar joint: flagstones stay clear of them
-jamb_gap = join([box("jg", bx0_ - MG / 2, by0_ - MG / 2, F - 1, bx1_ + MG / 2, by1_ + MG / 2, FLOOR + 2)
-                 for (bx0_, by0_, bx1_, by1_) in jamb_rects], "jamb_gap")
-if jamb_obj:
-    boolean(slate_walls, copy(jamb_obj, "jcopy"), "UNION", self_=True)
-    dbg("slate_walls+jambs", slate_walls)
-# masonry: horizontal course grooves and staggered vertical joints on both faces
-cutters = []
-z = F + FH + COURSE
-while z < TOP - CAP - 1.0:
-    outer = boolean(prism("go", Fg, z, z + 0.6), prism("gi", inset(Fg, GD), z - 1, z + 2), "DIFFERENCE")
-    inner = boolean(prism("ho", inset(In, -GD), z, z + 0.6), prism("hi", In, z - 1, z + 2), "DIFFERENCE")
-    cutters += [outer, inner]; z += COURSE
-course = 0; z = F + FH
-while z < TOP - CAP - 0.5:
-    z1 = min(z + COURSE, TOP - CAP - 0.4)   # never reach the slate/cap split plane
-    for pg, sgn in ((Fg, 1), (In, -1)):
-        n = len(pg)
-        for i in range(n):
-            p0, p1 = Vector(pg[i]), Vector(pg[(i + 1) % n]); d = p1 - p0; Ln = d.length
-            if Ln < 4: continue
-            u = d / Ln; nrm = Vector((-u.y, u.x)) * sgn   # into the wall band
-            s_ = (rng.uniform(2, 6) if course % 2 else rng.uniform(5, 9))
-            while s_ < Ln - 2:
-                c = p0 + u * s_ + nrm * (GD / 2 - 0.1)
-                cutters.append(obox("vj", (c.x, c.y), (u.x, u.y), 0.3, GD / 2 + 0.1, z + 0.6, z1))
-                s_ += rng.uniform(6.5, 10.5)
-    course += 1; z += COURSE
-cut = join(cutters, "masonry_cutter")
-boolean(slate_walls, cut, "DIFFERENCE", self_=True)
-dbg("slate_walls_masonry", slate_walls)
-# capstone inner overhang (0.6 mm into the room), not across exit gaps
-ring = boolean(prism("ro", In, TOP - CAP, TOP), prism("ri", inset(In, IF["capstone_inner_overhang_mm"]), TOP - CAP - 1, TOP + 1), "DIFFERENCE")
-for e, (x0, y0, x1, y1) in gaps:
-    boolean(ring, box("rg", x0 - 1, y0 - 1, TOP - CAP - 1, x1 + 1, y1 + 1, TOP + 1), "DIFFERENCE") if e["side"] in "NS" else \
-        boolean(ring, box("rg", x0 - 1, y0 - 1, TOP - CAP - 1, x1 + 1, y1 + 1, TOP + 1), "DIFFERENCE")
-dbg("caps", caps); dbg("ring", ring)
-boolean(caps, ring, "UNION")
-dbg("caps+ring", caps)
+ZS = TOP - CAP + 0.0137   # split slightly off the round value: never through mesh vertices
+slate = boolean(copy(walls, "slate_walls"), zslab("cutS", F - 1, ZS), "INTERSECT")
+caps = boolean(walls, zslab("cutC", ZS, TOP + 1), "INTERSECT"); caps.name = "caps"
+repair(slate); repair(caps)
+wall_loops = slice_loops(slate, (F + TOP - CAP) / 2)
 
-# ---------------------------------------------------------------- flagstones
+# ------------------------------------------------------------------ gate posts and pilasters
+features = []   # (rect polygon, cap height above TOP)
+dp = IF["door_post_mm"]
+for typ, side, (x0, y0, x1, y1) in gaps:
+    if typ not in ("door", "entrance_door"): continue
+    jw, jd = dp["width"], dp["depth"]
+    if side in "NS":
+        yy0, yy1 = (y0 - jd, y0 + 0.3) if side == "N" else (y1 - 0.3, y1 + jd)
+        rects = [(x0 - jw, yy0, x0, yy1), (x1, yy0, x1 + jw, yy1)]
+    else:
+        xx0, xx1 = (x0 - jd, x0 + 0.3) if side == "E" else (x1 - 0.3, x1 + jd)
+        rects = [(xx0, y0 - jw, xx1, y0), (xx0, y1, xx1, y1 + jw)]
+    for r in rects:
+        features.append(([(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], dp["above_wall"]))
+if L["kind"] == "room":
+    w = IF["pilaster_mm"]["size"]
+    gap_boxes = [(x0 - 2, y0 - 2, x1 + 2, y1 + 2) for _, _, (x0, y0, x1, y1) in gaps]
+    for poly in In:
+        n = len(poly)
+        for i in range(n):
+            c = Vector(poly[i]); pa = Vector(poly[i - 1]); pb = Vector(poly[(i + 1) % n])
+            if (c - pa).length < 2 * w or (pb - c).length < 2 * w: continue
+            ua = (c - pa).normalized(); ub = (pb - c).normalized()
+            if ua.x * ub.y - ua.y * ub.x < 0.7: continue                 # real ~90 deg room corners only
+            if not point_in(wall_loops, *(c + (ua - ub) * 0.8)): continue  # must sit against a wall
+            q = [c + (-ua) * u_ + ub * v_ for u_, v_ in ((-0.3, -0.3), (w, -0.3), (w, w), (-0.3, w))]
+            qx = [p.x for p in q]; qy = [p.y for p in q]
+            if any(min(qx) < gx1 and max(qx) > gx0 and min(qy) < gy1 and max(qy) > gy0 for gx0, gy0, gx1, gy1 in gap_boxes):
+                continue
+            features.append(([(p.x, p.y) for p in q], IF["pilaster_mm"]["cap_above_wall"]))
+kept = []
+for p_, h_ in features:              # add posts/pilasters one at a time; drop any that opens the mesh
+    ks, kc = slate.data.copy(), caps.data.copy()
+    nm0 = stats(slate)[1] + stats(caps)[1]
+    boolean(slate, prism("fs", p_, F, TOP - CAP), "UNION")
+    boolean(caps, prism("fc", p_, TOP - CAP, TOP + h_), "UNION")
+    if stats(slate)[1] + stats(caps)[1] > nm0:
+        o1, o2 = slate.data, caps.data; slate.data, caps.data = ks, kc
+        bpy.data.meshes.remove(o1); bpy.data.meshes.remove(o2)
+    else:
+        bpy.data.meshes.remove(ks); bpy.data.meshes.remove(kc); kept.append((p_, h_))
+skipped_features = len(features) - len(kept)
+repair(slate); repair(caps)
+features = kept
+
+# ------------------------------------------------------------------ irregular masonry on the slate walls
+zb, z = [], FLOOR
+while True:
+    h = rng.choice(COURSES)
+    if z + h > TOP - CAP - 1.2: break
+    z += h; zb.append(z)
+groups = []
+for loop in wall_loops:
+    for z0 in zb:                           # bed joints, one group each
+        groups.append([ring(loop, GD, z0, z0 + 0.7)])
+    edges = [FLOOR] + zb + [TOP - CAP - 0.4]
+    for k_ in range(len(edges) - 1):        # head joints and recessed blocks, one group per course
+        lo_ = edges[k_] + (0.6 if k_ else 0.0)                     # overlap the bed joint by 0.1:
+        hi_ = edges[k_ + 1] + (0.1 if k_ + 1 < len(edges) - 1 else 0.0)  # never coplanar with it
+        if hi_ - lo_ < 1.0: continue
+        prev, grp = None, []
+        for p, u, seg_i, s in walk(loop, lambda: rng.uniform(5.5, 12.0), rng.uniform(1.5, 7.0)):
+            nrm = Vector((-u.y, u.x))
+            c = p + nrm * (GD / 2 - 0.1)
+            grp.append(obox("hj", (c.x, c.y), (u.x, u.y), 0.4, GD / 2 + 0.1, lo_, hi_))
+            if prev and prev[2] == seg_i and rng.random() < 0.28 and s - prev[3] > 4.0:
+                mid = (prev[0] + p) / 2 + nrm * 0.15
+                grp.append(obox("rc", (mid.x, mid.y), (u.x, u.y), (s - prev[3]) / 2 - 0.8, 0.25, lo_ + 0.4, hi_ - 0.4))
+            prev = (p, u, seg_i, s)
+        groups.append(grp)
+skipped_masonry = safe_cut(slate, groups, "masonry_cutter")
+
+# ------------------------------------------------------------------ capstones: block joints and chips
+cap_loops = slice_loops(caps, TOP - CAP / 2)
+ccut = []
+for loop in cap_loops:
+    for p, u, _, _ in walk(loop, lambda: rng.uniform(9.0, 15.0), rng.uniform(2.0, 8.0)):
+        nrm = Vector((-u.y, u.x)); c = p + nrm * (t / 2)
+        ccut.append(obox("cj", (c.x, c.y), (u.x, u.y), 0.35, t / 2 + 0.2, TOP - 0.8, TOP + 1))
+    for p, u, _, _ in walk(loop, lambda: rng.uniform(14.0, 30.0), rng.uniform(4.0, 12.0)):
+        ccut.append(chip("ch", (p.x, p.y, TOP), (u.x, u.y), rng.uniform(1.0, 1.6)))
+skipped_caps = safe_cut(caps, [ccut[i:i + 40] for i in range(0, len(ccut), 40)], "cap_cutter")
+
+# ------------------------------------------------------------------ flagstones: bevelled, some cracked
+PATS = {"1": [(0, 0, 1, 1)],
+        "2h": [(0, 0, 1, .5), (0, .5, 1, 1)], "2v": [(0, 0, .5, 1), (.5, 0, 1, 1)],
+        "3a": [(0, 0, .5, 1), (.5, 0, 1, .5), (.5, .5, 1, 1)],
+        "3b": [(0, 0, 1, .4), (0, .4, .6, 1), (.6, .4, 1, 1)],
+        "4": [(0, 0, .5, .5), (.5, 0, 1, .5), (0, .5, .5, 1), (.5, .5, 1, 1)],
+        "5": [(0, 0, .35, .6), (.35, 0, 1, .6), (0, .6, .65, 1), (.65, .6, 1, 1)],
+        "6": [(0, 0, .33, .5), (.33, 0, .67, .5), (.67, 0, 1, .5), (0, .5, .5, 1), (.5, .5, 1, 1)],
+        "9": [(i / 3, j / 3, (i + 1) / 3, (j + 1) / 3) for i in range(3) for j in range(3)]}
+PAT_WEIGHTS = {"1": 1, "2h": 2, "2v": 2, "3a": 2, "3b": 2, "4": 3, "5": 3, "6": 2, "9": 1}
 stones = []
-W = round((max(p[0] for p in poly) - ox) / P)
-for i in range(W):
+for i in range(Wc):
     for j in range(Hc):
         x0, y0 = ox + i * P, j * P
-        pat = rng.choice(["1", "1", "2h", "2v", "4", "3"])
-        if pat == "1": rs = [(0, 0, 1, 1)]
-        elif pat == "2h": rs = [(0, 0, 1, .5), (0, .5, 1, 1)]
-        elif pat == "2v": rs = [(0, 0, .5, 1), (.5, 0, 1, 1)]
-        elif pat == "3": rs = [(0, 0, .5, 1), (.5, 0, 1, .5), (.5, .5, 1, 1)]
-        else: rs = [(0, 0, .5, .5), (.5, 0, 1, .5), (0, .5, .5, 1), (.5, .5, 1, 1)]
-        for (u0, v0, u1, v1) in rs:
-            h = FH + rng.uniform(-0.15, 0.1)
-            stones.append(box("st", x0 + u0 * P + MG / 2, y0 + v0 * P + MG / 2, F, x0 + u1 * P - MG / 2, y0 + v1 * P - MG / 2, F + h))
+        pat = rng.choices(list(PAT_WEIGHTS), weights=list(PAT_WEIGHTS.values()))[0]
+        for (u0, v0, u1, v1) in PATS[pat]:
+            h = IF["flagstone_height_mm"] + rng.uniform(-0.18, 0.1)
+            j_ = [rng.uniform(0, 0.4) for _ in range(4)]      # uneven mortar joints
+            stones.append(frustum("st", x0 + u0 * P + MG / 2 + j_[0], y0 + v0 * P + MG / 2 + j_[1],
+                                  x0 + u1 * P - MG / 2 - j_[2], y0 + v1 * P - MG / 2 - j_[3], F, F + h, BEV))
 floor_stones = join(stones, "stones")
-boolean(floor_stones, prism("floorIn", inset(In, MG / 2), F - 1, FLOOR + 2), "INTERSECT")  # mortar joint at the wall foot
-if jamb_gap: boolean(floor_stones, jamb_gap, "DIFFERENCE")
-if jamb_obj: bpy.data.objects.remove(jamb_obj)
-# exit gap floors: beige threshold for doors, slate stone for openings
+floor_mask = join([prism("fm", inset(s, g + t + MG / 2), F - 1, FLOOR + 2) for s in shapes], "floor_mask")
+boolean(floor_stones, floor_mask, "INTERSECT", self_=True)
+if features:
+    grown = []
+    for p, _ in features:
+        xs = [q[0] for q in p]; ys = [q[1] for q in p]
+        grown.append(box("fg", min(xs) - MG / 2, min(ys) - MG / 2, F - 1, max(xs) + MG / 2, max(ys) + MG / 2, FLOOR + 2))
+    boolean(floor_stones, join(grown, "feat_gap"), "DIFFERENCE", self_=True)
+xs_all = [p[0] for s in In for p in s]; ys_all = [p[1] for s in In for p in s]
+cracks = []
+for k_ in range(int(Wc * Hc * 1.2)):
+    cx, cy = rng.uniform(min(xs_all), max(xs_all)), rng.uniform(min(ys_all), max(ys_all))
+    if not point_in(In, cx, cy): continue
+    ang = rng.uniform(0, math.pi); p_ = Vector((cx, cy))
+    for seg_ in range(rng.randint(2, 3)):                 # jagged: 2-3 kinked segments
+        ln = rng.uniform(3, 6); u_ = Vector((math.cos(ang), math.sin(ang))); c_ = p_ + u_ * ln / 2
+        cracks.append(obox("ck", (c_.x, c_.y), (u_.x, u_.y), ln / 2 + 0.25, 0.25, FLOOR - 0.45, FLOOR + 1))
+        p_ = p_ + u_ * ln; ang += rng.uniform(-0.9, 0.9)
+if cracks:
+    boolean(floor_stones, join(cracks, "crack_cutter"), "DIFFERENCE", self_=True)
 thresholds, gapstones = [], []
-for e, (x0, y0, x1, y1) in gaps:
-    m2 = MG / 2   # mortar joint against the cut wall ends and the room stones
-    s = box("gap", x0 + m2, y0 + m2, F, x1 - m2, y1 - m2, FLOOR)
-    (thresholds if e["type"] in ("door", "entrance_door", "entrance") else gapstones).append(s)
-# split stones into slate / beige (worn) by loose part
+for typ, side, (x0, y0, x1, y1) in gaps:
+    s_ = frustum("gap", x0 + MG / 2, y0 + MG / 2, x1 - MG / 2, y1 - MG / 2, F, FLOOR, 0.25)
+    (thresholds if typ in ("door", "entrance_door", "entrance") else gapstones).append(s_)
 bpy.ops.object.select_all(action="DESELECT"); floor_stones.select_set(True)
 bpy.context.view_layer.objects.active = floor_stones
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.separate(type="LOOSE"); bpy.ops.object.mode_set(mode="OBJECT")
-parts = [o for o in bpy.context.selected_objects]
-worn = [o for o in parts if rng.random() < 0.13]
+parts = list(bpy.context.selected_objects)
+worn = [o for o in parts if rng.random() < 0.14]
 slate_st = [o for o in parts if o not in worn]
 
-# ---------------------------------------------------------------- bones (rooms only)
+# ------------------------------------------------------------------ bones
 bones = []
-if True:   # rooms 2-4 bones, corridors 1
-    inner = inset(In, 6)
-    xs = [p[0] for p in inner]; ys = [p[1] for p in inner]
-    for k in range(rng.randint(2, 4) if L["kind"] == "room" else 1):
-        cxb, cyb = rng.uniform(min(xs), max(xs)), rng.uniform(min(ys), max(ys))
-        ang = rng.uniform(0, math.pi); ln = rng.uniform(6, 9)
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.75, depth=ln, vertices=12, location=(cxb, cyb, FLOOR + 0.75), rotation=(0, math.pi / 2, ang))
-        parts_b = [bpy.context.active_object]
-        for sgn in (-1, 1):
-            ex, ey = cxb + sgn * ln / 2 * math.cos(ang), cyb + sgn * ln / 2 * math.sin(ang)
-            for off in (-0.7, 0.7):
-                bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=12, ring_count=8,
-                    location=(ex - off * math.sin(ang), ey + off * math.cos(ang), FLOOR + 0.9))
-                parts_b.append(bpy.context.active_object)
-        b = join(parts_b, f"bone{k}")
-        bpy.ops.object.select_all(action="DESELECT"); b.select_set(True)
-        bpy.context.view_layer.objects.active = b
-        r = b.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = 0.2
-        bpy.ops.object.modifier_apply(modifier="r")
-        boolean(b, zslab("bc", FLOOR, FLOOR + 5), "INTERSECT")   # flat underside on the floor
-        bones.append(b)
+inner = [inset(s, 7) for s in In]
+xs_i = [p[0] for s in inner for p in s]; ys_i = [p[1] for s in inner for p in s]
+want = rng.randint(2, 4) if L["kind"] == "room" else 1
+tries = 0
+while len(bones) < want and tries < 300:
+    tries += 1
+    cxb, cyb = rng.uniform(min(xs_i), max(xs_i)), rng.uniform(min(ys_i), max(ys_i))
+    ang = rng.uniform(0, math.pi); ln = rng.uniform(6, 9)
+    ends = [(cxb + sg * ln / 2 * math.cos(ang), cyb + sg * ln / 2 * math.sin(ang)) for sg in (-1, 1)]
+    if not all(point_in(inner, *e) for e in ends + [(cxb, cyb)]): continue
+    if any(f_ and point_in([f_], cxb, cyb) for f_, _ in features): continue
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.75, depth=ln, vertices=12, location=(cxb, cyb, FLOOR + 0.75), rotation=(0, math.pi / 2, ang))
+    pb = [bpy.context.active_object]
+    for ex, ey in ends:
+        for off in (-0.7, 0.7):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=12, ring_count=8,
+                location=(ex - off * math.sin(ang), ey + off * math.cos(ang), FLOOR + 0.9))
+            pb.append(bpy.context.active_object)
+    b = join(pb, f"bone{len(bones)}")
+    bpy.ops.object.select_all(action="DESELECT"); b.select_set(True); bpy.context.view_layer.objects.active = b
+    r = b.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = 0.2
+    bpy.ops.object.modifier_apply(modifier="r")
+    boolean(b, zslab("bc", FLOOR, FLOOR + 5), "INTERSECT")
+    bones.append(b)
 
-# ---------------------------------------------------------------- regions
-regions = {
-    "black": [black],
-    "slate": [slate_walls] + slate_st + gapstones,
-    "beige": [caps] + worn + thresholds,
-    "white": bones,
-}
+# ------------------------------------------------------------------ regions
+regions = {"black": [black], "slate": [slate] + slate_st + gapstones, "beige": [caps] + worn + thresholds, "white": bones}
 objs = {}
 for k, lst in regions.items():
     o = join(lst, k)
     if o is None: continue
-    # merge touching islands into one closed mesh (voxel-free union)
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.remove_doubles(threshold=1e-4); bpy.ops.mesh.normals_make_consistent(inside=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     objs[k] = o
-# bones rest on uneven stones: carve the stones out of them so regions only touch
+for o in objs.values(): repair(o)
 if "white" in objs:
     for k in ("slate", "beige"):
         if k in objs: boolean(objs["white"], objs[k], "DIFFERENCE", keep=True)
 for o in list(coll.objects):
     if o.name not in objs and o.name != "Envelope": bpy.data.objects.remove(o)
 
-# ---------------------------------------------------------------- checks
-checks = {"layout": L["id"], "seed": a.seed, "regions": {}, "overlaps_mm3": {}}
-vol_sum = 0
-for k, o in objs.items():
-    v, nm = stats(o); vol_sum += v
-    cs2 = [o.matrix_world @ Vector(c) for c in o.bound_box]
-    checks["regions"][k] = {"volume_mm3": round(v, 2), "nonmanifold_edges": nm,
-                            "z": [round(min(c.z for c in cs2), 3), round(max(c.z for c in cs2), 3)]}
+
+# ------------------------------------------------------------------ checks
 def zintervals(bvh, x, y, z0, z1):
     hits, z = [], z0
     while True:
@@ -304,14 +467,14 @@ def zintervals(bvh, x, y, z0, z1):
     return [(hits[i], hits[i + 1]) for i in range(0, len(hits) - 1, 2)]
 
 
-def overlap(A, B, step=0.4):
+def overlap(A, B, step=0.5):
     """Volume inside both A and B, by vertical ray parity on a step-mm grid."""
     ca = [A.matrix_world @ Vector(c) for c in A.bound_box]; cb = [B.matrix_world @ Vector(c) for c in B.bound_box]
     lo = [max(min(c[i] for c in ca), min(c[i] for c in cb)) for i in range(3)]
     hi = [min(max(c[i] for c in ca), max(c[i] for c in cb)) for i in range(3)]
     if any(hi[i] <= lo[i] for i in range(3)): return 0.0
-    ta = BVHTree.FromObject(A, bpy.context.evaluated_depsgraph_get())
-    tb = BVHTree.FromObject(B, bpy.context.evaluated_depsgraph_get())
+    dg = bpy.context.evaluated_depsgraph_get()
+    ta, tb = BVHTree.FromObject(A, dg), BVHTree.FromObject(B, dg)
     v = 0.0; x = lo[0] + 0.0137
     while x < hi[0]:
         y = lo[1] + 0.0291
@@ -327,26 +490,36 @@ def overlap(A, B, step=0.4):
     return v
 
 
+checks = {"layout": L["id"], "seed": seed, "regions": {}, "overlaps_mm3": {}, "features": len(features),
+          "wall_loops": len(wall_loops), "courses": len(zb) + 1,
+          "skipped_cutter_groups": {"masonry": skipped_masonry, "caps": skipped_caps, "features": skipped_features}}
+for k, o in objs.items():
+    v, nm = stats(o)
+    c2 = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    checks["regions"][k] = {"volume_mm3": round(v, 1), "nonmanifold_edges": nm,
+                            "z": [round(min(c.z for c in c2), 2), round(max(c.z for c in c2), 2)]}
+    if nm:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        checks["regions"][k]["nonmanifold_at"] = [
+            (round(((e.verts[0].co + e.verts[1].co) / 2).x - ox, 1), round(((e.verts[0].co + e.verts[1].co) / 2).y, 1),
+             round(((e.verts[0].co + e.verts[1].co) / 2).z, 1)) for e in bm.edges if not e.is_manifold][:6]
+        bm.free()
 ks = list(objs)
 for i in range(len(ks)):
     for j in range(i + 1, len(ks)):
         checks["overlaps_mm3"][f"{ks[i]}&{ks[j]}"] = round(overlap(objs[ks[i]], objs[ks[j]]), 3)
-for k, o in objs.items():   # where are open edges, if any
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    bad = [tuple(round(c, 2) for c in ((e.verts[0].co + e.verts[1].co) / 2)) for e in bm.edges if not e.is_manifold][:6]
-    if bad: checks["regions"][k]["nonmanifold_at"] = bad
-    bm.free()
-allc = [objs[k].matrix_world @ Vector(c) for k in objs for c in objs[k].bound_box]
+allc = [objs[k].matrix_world @ v.co for k in objs for v in objs[k].data.vertices]
 checks["bbox"] = [[round(min(c[i] for c in allc) - ox * (i == 0), 3) for i in range(3)],
                   [round(max(c[i] for c in allc) - ox * (i == 0), 3) for i in range(3)]]
 checks["clear_corridor_width_mm"] = round(P - 2 * g - 2 * t, 2)
-checks["volume_total_mm3"] = round(vol_sum, 1)
+checks["ok"] = all(r["nonmanifold_edges"] == 0 for r in checks["regions"].values()) and \
+    all(v < 0.5 for v in checks["overlaps_mm3"].values())
 json.dump(checks, open(a.out + "_checks.json", "w"), indent=1)
 print("CHECKS", json.dumps(checks))
 
-# ---------------------------------------------------------------- export
+# ------------------------------------------------------------------ export (module at its own origin)
 bpy.data.objects.remove(env)
-for o in objs.values():                       # move module to its own origin
+for o in objs.values():
     o.location.x -= ox
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
     bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(location=True)
@@ -357,23 +530,25 @@ for k, o in objs.items():
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.wm.stl_export(filepath=a.out + ".stl", export_selected_objects=True)
 
-# ---------------------------------------------------------------- preview
-COL = {"black": (0.05, 0.05, 0.05, 1), "slate": (0.36, 0.40, 0.45, 1), "beige": (0.80, 0.72, 0.58, 1), "white": (0.95, 0.95, 0.93, 1)}
+# ------------------------------------------------------------------ previews
+COL = {"black": (0.04, 0.04, 0.045, 1), "slate": (0.40, 0.44, 0.48, 1), "beige": (0.78, 0.71, 0.58, 1), "white": (0.93, 0.93, 0.90, 1)}
 for k, o in objs.items(): o.color = COL[k]
-W_mm, H_mm = W * P, Hc * P
+Wm, Hm = Wc * P, Hc * P
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); coll.objects.link(cam)
-c = Vector((W_mm / 2, H_mm / 2, F))
-span = max(W_mm, H_mm)
-cam.location = c + Vector((span * 0.55, -span * 0.95, span * 0.95))
-cam.rotation_euler = (cam.location - c).to_track_quat("Z", "Y").to_euler()
-cam.data.lens = 40
+ctr = Vector((Wm / 2, Hm / 2, F)); span = max(Wm, Hm)
 sc.camera = cam
 sc.render.engine = "BLENDER_WORKBENCH"
 sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "OBJECT"
 sc.display.shading.show_cavity = True; sc.display.shading.cavity_type = "BOTH"
+sc.display.shading.cavity_ridge_factor = 1.2; sc.display.shading.cavity_valley_factor = 1.4
 sc.display.shading.show_shadows = True
-sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.08, 0.09, 0.11)
-sc.render.resolution_x, sc.render.resolution_y = 1000, 800
-sc.render.filepath = a.out + "_preview.png"
-bpy.ops.render.render(write_still=True)
+sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.07, 0.08, 0.10)
+sc.render.resolution_x, sc.render.resolution_y = 1100, 850
+cam.location = ctr + Vector((span * 0.45, -span * 0.85, span * 0.75)); cam.data.lens = 38
+cam.rotation_euler = (cam.location - ctr).to_track_quat("Z", "Y").to_euler()
+sc.render.filepath = a.out + "_preview.png"; bpy.ops.render.render(write_still=True)
+cam.data.type = "ORTHO"; cam.data.ortho_scale = span * 1.08
+cam.location = Vector((Wm / 2, Hm / 2, 200)); cam.rotation_euler = (0, 0, 0)
+sc.render.resolution_x = max(64, int(1000 * Wm / span)); sc.render.resolution_y = max(64, int(1000 * Hm / span))
+sc.render.filepath = a.out + "_top.png"; bpy.ops.render.render(write_still=True)
 print("DONE", a.out)

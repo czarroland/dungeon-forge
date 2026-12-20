@@ -5,7 +5,8 @@ Private repo czarroland/dungeon-forge; separate from digital four-against-darkne
 ## Milestones
 - M0 repository/docs/research: documented in README, AGENTS, ENGINEERING, ART_DIRECTION, candidate asset register. No generator implemented yet.
 - M1 layout schema: done, unverified. Schema `dungeon-forge/layout/1`; all 42 chart shapes (6 starting + 36 d66) transcribed from Rob's rulebook into `layouts/` by Rob's decision; contact sheet `renders/layouts_contact_sheet.png`. Every file `verified: false` until Rob checks it against the book. d66-34 adapted (circle centred on a square).
-- M2 tray interface and four-material geometry engine: first pass. Interface v0 (`generator/interface_v0.json`), SolidCraft envelope generator (`generator/envelope_ts.py`), Blender four-region detailer (`generator/blender_module.py`), Bambu plate builder (`tools/bambu_plate.py`). Polygon outlines only; rounded corners and circles still refused.
+- M2 tray interface and four-material geometry engine: working. Interface v0 (`generator/interface_v0.json`), shared 2D geometry with arcs, circles and merged exits (`generator/geom.py`), SolidCraft envelope batches + checker (`generator/envelope_batch.py`), Blender four-region styling in the reference look (`generator/blender_module.py`), Bambu projects and slices (`tools/module_projects.py`). See `generator/README.md`.
+- M5 collection (geometry): all 42 modules generated in `exports/modules/` with four-colour Bambu projects, A2L slices, budgets, previews (`exports/modules/SUMMARY.md`, `renders/modules_overview.png`). Not printed; layouts unverified by Rob.
 - M3 Plate 000: geometry built and sliced (terrain 4-colour plate + baseline + black tray/coupon plate), see `plates/000-engineering-validation/`. Not printed.
 - M4 Plate 001 The Forgotten Crypt: pending; proposed five original modules and two scatter objects after successful Plate 000.
 - M5 complete collection and test logs: pending.
@@ -42,6 +43,11 @@ Exact installed slicer version, spool profiles, actual base dimensions, edition 
 
 ## Outstanding
 - Rob to verify the 42 layouts against the book and the contact sheet.
-- Masonry is regular coursed brick; the references call for irregular stone blocks, chunky caps, pilasters and arched doors (ART_DIRECTION.md).
-- Rounded/circular layouts (start-3, d66-25, d66-34, d66-36) need envelope support.
+- Style v1 is in (irregular courses, recessed blocks, chipped segmented caps, pilasters, gate posts, cracked bevelled flagstones). Not yet: arched door heads, wall niches/reliefs, rounded individual stones; doors are open gaps with gate posts.
 - Physical print of Plate 000; then lock clearance and pitch.
+
+## Collection build 2026-12-20 (geometry and slices only)
+- All 42 modules pass the automated checks (closed regions, zero region overlap, exact footprint).
+- Masonry and cap cutters are applied in groups; groups that would open the mesh are undone and counted in each `_checks.json` (`skipped_cutter_groups`). start-4 and start-5 (diagonal walls) lost 14 masonry groups each and look plainer; d66-25/34/36 and start-3 lost 4-9. Improve the diagonal/arc masonry before release.
+- d66-46 uses `style_seed: 7` (the default seed left one open edge).
+- Whole collection, one of each: about 5.0 kg in models, 0.24 kg prime tower, 0.22 kg purge (`exports/modules/SUMMARY.md`).

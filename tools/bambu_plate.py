@@ -37,7 +37,7 @@ def bambu(*args, cwd):
     return r
 
 
-def main(plate_dir, specs):
+def main(plate_dir, specs, arrange="0"):
     plate_dir = os.path.abspath(plate_dir); parts_dir = os.path.join(plate_dir, "parts")
     os.makedirs(parts_dir, exist_ok=True)
     stls, slots = [], []
@@ -71,7 +71,7 @@ def main(plate_dir, specs):
         zo.writestr(it, d)
     zo.close(); os.remove(asm)
     gc = os.path.join(plate_dir, "plate.gcode.3mf")
-    r = bambu("--load-settings", settings, "--load-filaments", fil, "--arrange", "0", "--slice", "0",
+    r = bambu("--load-settings", settings, "--load-filaments", fil, "--arrange", arrange, "--slice", "0",
               "--export-3mf", gc, proj, cwd=plate_dir)
     if not os.path.exists(gc): sys.exit("slice failed:\n" + r.stdout[-2000:] + r.stderr[-2000:])
     out = subprocess.run([sys.executable, os.path.join(REPO, "tools", "gcode_budget.py"), gc],

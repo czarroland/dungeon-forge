@@ -1,0 +1,8 @@
+slot  object g  tower g  purge g
+   1     54.95     1.80     0.00
+   2     40.31     2.96     1.61
+   3     12.05     0.47     1.66
+   4      0.74     0.50     2.18
+ all    108.05     5.73     5.45   total 119.23 g, useful 90.6 %
+time: 4h 15m 20s
+tool changes: 21

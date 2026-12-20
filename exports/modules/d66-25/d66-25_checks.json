@@ -1,0 +1,68 @@
+{
+ "layout": "d66-25",
+ "seed": 356,
+ "regions": {
+  "black": {
+   "volume_mm3": 133758.6,
+   "nonmanifold_edges": 0,
+   "z": [
+    0.0,
+    6.4
+   ]
+  },
+  "slate": {
+   "volume_mm3": 57037.6,
+   "nonmanifold_edges": 0,
+   "z": [
+    6.4,
+    18.91
+   ]
+  },
+  "beige": {
+   "volume_mm3": 13585.0,
+   "nonmanifold_edges": 0,
+   "z": [
+    6.4,
+    25.4
+   ]
+  },
+  "white": {
+   "volume_mm3": 96.1,
+   "nonmanifold_edges": 0,
+   "z": [
+    7.4,
+    9.27
+   ]
+  }
+ },
+ "overlaps_mm3": {
+  "black&slate": 0.0,
+  "black&beige": 0.0,
+  "black&white": 0.0,
+  "slate&beige": 0.0,
+  "slate&white": 0.0,
+  "beige&white": 0.0
+ },
+ "features": 2,
+ "wall_loops": 2,
+ "courses": 3,
+ "skipped_cutter_groups": {
+  "masonry": 4,
+  "caps": 1,
+  "features": 0
+ },
+ "bbox": [
+  [
+   0.15,
+   0.15,
+   0.0
+  ],
+  [
+   228.45,
+   152.25,
+   25.4
+  ]
+ ],
+ "clear_corridor_width_mm": 25.8,
+ "ok": true
+}

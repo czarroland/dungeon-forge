@@ -8,11 +8,14 @@
  "mortar_gap_mm": 1.0,
  "wall_thickness_mm": 6.0,
  "wall_height_above_floor_mm": 14.0,
- "capstone_height_mm": 2.0,
+ "capstone_height_mm": 2.5,
  "capstone_inner_overhang_mm": 0.6,
  "masonry_course_mm": 3.5,
- "masonry_groove_depth_mm": 0.5,
- "door_jamb_mm": [1.5, 2.5],
+ "masonry_groove_depth_mm": 0.6,
+ "door_jamb_mm": [
+  1.5,
+  2.5
+ ],
  "tray_rib_width_mm": 4.0,
  "tray_rib_height_mm": 2.5,
  "tray_peg_diameter_mm": 5.0,
@@ -21,5 +24,21 @@
  "pocket_radial_clearance_mm": 0.3,
  "pocket_extra_depth_mm": 0.4,
  "underside_id_depth_mm": 0.6,
- "notes": "Pitch 1.5 in chosen 2026-12-20 for clear 1-wide corridors (25.8 mm clear: fits 25 mm bases, not 32 mm). Colour bands by height: black < foundation_top; slate walls/flagstones; beige worn stones, thresholds, capstones; white bones on the floor."
+ "notes": "Pitch 1.5 in chosen 2026-12-20 for clear 1-wide corridors (25.8 mm clear: fits 25 mm bases, not 32 mm). Colour bands by height: black < foundation_top; slate walls/flagstones; beige worn stones, thresholds, capstones; white bones on the floor.",
+ "door_post_mm": {
+  "width": 3.5,
+  "depth": 2.0,
+  "above_wall": 4.0
+ },
+ "pilaster_mm": {
+  "size": 4.0,
+  "cap_above_wall": 1.2
+ },
+ "masonry_course_choices_mm": [
+  2.8,
+  3.4,
+  4.0,
+  4.6
+ ],
+ "flagstone_bevel_mm": 0.35
 }

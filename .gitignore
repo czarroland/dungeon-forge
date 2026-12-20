@@ -2,3 +2,6 @@
 plates/*/*/parts/
 *.blend1
 __pycache__/
+
+# sliced G-code projects: regenerate with tools/module_projects.py / tools/bambu_plate.py
+*.gcode.3mf

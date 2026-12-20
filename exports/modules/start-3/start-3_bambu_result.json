@@ -1,0 +1,117 @@
+{
+    "error_string": "Success.",
+    "layer_height": 0.1599999964237213,
+    "peak_rss_mb": 610.63671875,
+    "plate_index": 0,
+    "return_code": 0,
+    "sliced_plates": [
+        {
+            "feature_type_times": {
+                "Bottom surface": 509.73236083984375,
+                "Bridge": 944.5914306640625,
+                "Custom": 34.606868743896484,
+                "Flush": 736.9757080078125,
+                "Gap infill": 46.05058670043945,
+                "Inner wall": 4926.01171875,
+                "Internal solid infill": 3279.784912109375,
+                "Outer wall": 2976.005126953125,
+                "Overhang wall": 209.47413635253906,
+                "Prime tower": 726.1058349609375,
+                "Sparse infill": 4531.62548828125,
+                "Top surface": 911.7550659179688,
+                "Travel": 2442.7958984375,
+                "Undefined": 2427.6796875
+            },
+            "filament_change_times": 19,
+            "filaments": [
+                {
+                    "filament_id": "GFA01",
+                    "id": 1,
+                    "main_used_g": 68.74862670898438,
+                    "total_used_g": 70.49323272705078
+                },
+                {
+                    "filament_id": "GFA01",
+                    "id": 2,
+                    "main_used_g": 62.88814926147461,
+                    "total_used_g": 67.17395782470703
+                },
+                {
+                    "filament_id": "GFA01",
+                    "id": 3,
+                    "main_used_g": 18.451648712158203,
+                    "total_used_g": 19.663679122924805
+                },
+                {
+                    "filament_id": "GFA01",
+                    "id": 4,
+                    "main_used_g": 1.2042827606201172,
+                    "total_used_g": 3.3719124794006348
+                }
+            ],
+            "id": 1,
+            "layer_filament_change": 0,
+            "main_predication": 20776.6015625,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 113.99999237060547,
+                        "height": 21.399999618530273,
+                        "width": 266.4000244140625,
+                        "x": 31.799983978271484,
+                        "y": 103.00000762939453,
+                        "z": 2.3162840534496354e-09
+                    },
+                    "id": 5,
+                    "name": ".work",
+                    "triangle_count": 53512
+                }
+            ],
+            "times": {
+                "conflict_check_time": 53,
+                "detect_overhangs_time": 7,
+                "export_gcode_time": 1170,
+                "flush_plan_time": 0,
+                "generate_support_material_time": 87,
+                "infill_generate_time": 233,
+                "infill_time": 778,
+                "ironing_time": 0,
+                "make_perimeters_time": 162,
+                "multifilament_segment_2d_time": 0,
+                "other_slice_time": 1,
+                "prepare_infill_time": 545,
+                "region_split_time": 1,
+                "skirt_brim_time": 5,
+                "slice_layers_time": 51,
+                "sliced_time": 2303,
+                "sliced_time_with_cache": 1175,
+                "support_detect_time": 0,
+                "support_interface_time": 0,
+                "support_normal_generate_time": 0,
+                "support_toolpath_time": 0,
+                "support_tree_generate_time": 0,
+                "toolpath_time": 24,
+                "wall_time": 110,
+                "wipe_tower_time": 16
+            },
+            "total_predication": 22259.14453125,
+            "triangle_count": 53512,
+            "warning_message": "It seems object .work has floating cantilever. Please re-orient the object or enable support generation."
+        }
+    ],
+    "sparse_infill_density": 25.0,
+    "times": {
+        "export_3mf_time": 738,
+        "export_slicedata_time": 0,
+        "export_time": 741,
+        "import_time": 86,
+        "load_slicedata_time": 0,
+        "prepare_time": 97
+    },
+    "upward_compatible_machine": [
+        "Bambu Lab H2S 0.4 nozzle",
+        "Bambu Lab H3C 0.4 nozzle"
+    ],
+    "wall_loops": 3
+}

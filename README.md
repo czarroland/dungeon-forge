@@ -23,6 +23,10 @@ Bambu Lab A2L, AMS Lite, 0.4 mm nozzle, ordinary 1.75 mm matte PLA. Black, slate
 
 Build the dungeon as you explore: place each room or corridor into the black tray's universal locating grid; unexplored cells remain dark. Six tray sections are a proposed split at the candidate one-inch pitch. Exact pitch, connector geometry, section count and final footprint remain subject to physical tests. See [ENGINEERING.md](ENGINEERING.md).
 
+## Finished files
+
+`exports/modules/<id>/` holds every chart module as a ready four-colour Bambu project (`<id>_A2L.3mf`), its A2L slice, colour STLs, previews and checks; see [exports/modules/README.md](exports/modules/README.md), [SUMMARY.md](exports/modules/SUMMARY.md) and `renders/modules_overview.png`.
+
 ## Current status
 
-Documentation and research only. No geometry, slicer project, imported assets or successful physical prints yet. Terrain is the immediate focus; Goblin Toe Monster Foundry (0.2 mm nozzle, four-color miniatures) is a later companion line.
+All 42 modules generated, checked and sliced; Plate 000 sliced. No physical prints yet. Terrain is the immediate focus; Goblin Toe Monster Foundry (0.2 mm nozzle, four-color miniatures) is a later companion line.
