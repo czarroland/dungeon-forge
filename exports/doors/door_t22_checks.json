@@ -1,0 +1,19 @@
+{
+ "door": "door_t22",
+ "thickness_mm": 2.2,
+ "panel_width_mm": 39.15,
+ "panel_height_mm": 17.5,
+ "slot_width_mm": 2.9,
+ "clearance_per_side_mm": 0.35,
+ "gap_width_mm": 36.15,
+ "beige": {
+  "volume_mm3": 1590.8,
+  "nonmanifold_edges": 0
+ },
+ "black": {
+  "volume_mm3": 111.2,
+  "nonmanifold_edges": 0
+ },
+ "interface": "interface_v1.json",
+ "ok": true
+}

@@ -22,14 +22,19 @@ numbers: [`SUMMARY.md`](SUMMARY.md).
 
 - **Black** — 6.4 mm foundation with tray pockets and the module ID engraved underneath; mortar joints.
 - **Slate** — walls of irregular coursed stone (course heights 2.8–4.6 mm, staggered head joints,
-  some blocks set back), corner pilasters in rooms, gate posts at doors, bevelled flagstones
-  of varied size with jagged cracks.
+  some blocks set back), corner pilasters in rooms, slotted gate posts at doors, one bevelled
+  flagstone per grid square with shallow decorative seams and cracks.
 - **Beige** — chunky segmented capstones with chipped edges, raised post and pilaster caps,
   worn flagstones, door thresholds.
-- **White** — bones on the floor (2–4 per room, 1 per corridor).
+- **White** — bones on the floor (2–4 per room, 1 per corridor), skulls in wall niches.
+- **Wall details** — sconces with beige flames, skull niches and iron rings on interior walls,
+  kept at least 4.5 mm above the floor so they never touch a base.
 
-Grid 38.1 mm (1.5 in), walls 6 mm thick and 14 mm above the floor (21.4 mm total,
-25.4 mm at the gate posts). 1-square corridors are 25.8 mm clear.
+**Interface v1:** grid 44.45 mm (1.75 in), walls 4 mm thick and 14 mm above the floor
+(21.4 mm total, 25.4 mm at the gate posts). 1-square corridors are 36.15 mm clear: 28 and
+32 mm bases pass (see `reports/clearance_v1.md`). Every grid square is one flagstone framed by
+a black line, so squares can be counted. Door gaps have slots for the removable doors in
+`exports/doors/`. The underside shows the d66 code (or START n for starting rooms).
 
 ## Status
 

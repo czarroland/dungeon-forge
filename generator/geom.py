@@ -8,7 +8,8 @@ so wide openings have no wall stubs.
 import json, math, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-IF = json.load(open(os.path.join(HERE, "interface_v0.json")))
+INTERFACE = os.environ.get("DF_INTERFACE", "interface_v1.json")   # v0 = first printed prototypes
+IF = json.load(open(os.path.join(HERE, INTERFACE)))
 P = IF["pitch_mm"]; g = IF["footprint_clearance_mm"]; F = IF["foundation_top_mm"]
 t = IF["wall_thickness_mm"]
 FLOOR = F + IF["flagstone_height_mm"]
@@ -133,3 +134,97 @@ def gaps(L, ox=0.0):
 
 def load(path):
     return json.load(open(path))
+
+
+# ---------------------------------------------------------------- shared features
+def point_in(polys, x, y):
+    """Even-odd point-in-polygon over several polygons."""
+    inside = False
+    for poly in polys:
+        n = len(poly)
+        for i in range(n):
+            (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                inside = not inside
+    return inside
+
+
+def door_posts(L, ox=0.0):
+    """Gate-post rectangles (x0, y0, x1, y1) beside every door gap, on the room side, sunk 0.3 into the wall."""
+    dp = IF["door_post_mm"]; jw, jd = dp["width"], dp["depth"]; out = []
+    for typ, side, (x0, y0, x1, y1) in gaps(L, ox):
+        if typ not in ("door", "entrance_door"): continue
+        if side in "NS":   # within the wall band (plus jd into the room if the interface asks for it)
+            yy0, yy1 = (y0 - jd, y1) if side == "N" else (y0, y1 + jd)
+            out += [(x0 - jw, yy0, x0, yy1), (x1, yy0, x1 + jw, yy1)]
+        else:
+            xx0, xx1 = (x0 - jd, x1) if side == "E" else (x0, x1 + jd)
+            out += [(xx0, y0 - jw, xx1, y0), (xx0, y1, xx1, y1 + jw)]
+    return out
+
+
+def pilasters(L, ox=0.0):
+    """Square pilasters in real (~90 deg) room corners, clear of exit gaps. Rooms only."""
+    if L["kind"] != "room": return []
+    sh, _, _ = shapes(L, ox)
+    Fg = [inset(s, g) for s in sh]; In = [inset(s, g + t) for s in sh]
+    w = IF["pilaster_mm"]["size"]
+    gb = [(x0 - 2, y0 - 2, x1 + 2, y1 + 2) for _, _, (x0, y0, x1, y1) in gaps(L, ox)]
+    out = []
+    for poly in In:
+        n = len(poly)
+        for i in range(n):
+            c = poly[i]; pa = poly[i - 1]; pb = poly[(i + 1) % n]
+            la = math.dist(c, pa); lb = math.dist(pb, c)
+            if la < 2 * w or lb < 2 * w: continue
+            ua = ((c[0] - pa[0]) / la, (c[1] - pa[1]) / la); ub = ((pb[0] - c[0]) / lb, (pb[1] - c[1]) / lb)
+            if ua[0] * ub[1] - ua[1] * ub[0] < 0.95: continue   # right-angle corners only
+            px, py = c[0] + (ua[0] - ub[0]) * 0.8, c[1] + (ua[1] - ub[1]) * 0.8   # behind the corner: must be wall
+            if not point_in(Fg, px, py) or any(point_in([q], px, py) for q in In): continue
+            q = [(c[0] - ua[0] * u + ub[0] * v, c[1] - ua[1] * u + ub[1] * v)
+                 for u, v in ((-0.3, -0.3), (w, -0.3), (w, w), (-0.3, w))]
+            qx = [p[0] for p in q]; qy = [p[1] for p in q]
+            if any(min(qx) < b[2] and max(qx) > b[0] and min(qy) < b[3] and max(qy) > b[1] for b in gb): continue
+            out.append(q)
+    return out
+
+
+def door_slots(L, ox=0.0):
+    """Slot boxes (x0, y0, x1, y1) cut into both wall ends of every door gap for removable doors."""
+    ds = IF["door_slot_mm"]; jd = IF["door_post_mm"]["depth"]; out = []
+    for typ, side, (x0, y0, x1, y1) in gaps(L, ox):
+        if typ not in ("door", "entrance_door"): continue
+        if side in "NS":
+            lo = y0 - jd if side == "N" else y0; hi = y1 if side == "N" else y1 + jd   # wall band + post
+            c = (lo + hi) / 2
+            out += [(x0 - ds["depth"], c - ds["width"] / 2, x0 + 0.5, c + ds["width"] / 2),
+                    (x1 - 0.5, c - ds["width"] / 2, x1 + ds["depth"], c + ds["width"] / 2)]
+        else:
+            lo = x0 - jd if side == "E" else x0; hi = x1 if side == "E" else x1 + jd
+            c = (lo + hi) / 2
+            out += [(c - ds["width"] / 2, y0 - ds["depth"], c + ds["width"] / 2, y0 + 0.5),
+                    (c - ds["width"] / 2, y1 - 0.5, c + ds["width"] / 2, y1 + ds["depth"])]
+    return out
+
+
+def walkable_cells(L):
+    """Cells whose whole square lies inside the outline/circles (grid units)."""
+    pts = [tuple(p) for p in L["outline"]]
+    polys = [round_vertices(pts, L.get("rounded", []))]
+    for c in L.get("circles", []):
+        polys.append([(c["center"][0] + c["r"] * math.cos(2 * math.pi * k / 72),
+                       c["center"][1] + c["r"] * math.sin(2 * math.pi * k / 72)) for k in range(72)])
+    xs = [p[0] for q in polys for p in q]; ys = [p[1] for q in polys for p in q]
+    inside = lambda x, y: any(point_in([q], x, y) for q in polys)
+    out = []
+    for i in range(int(min(xs)), int(math.ceil(max(xs)))):
+        for j in range(int(min(ys)), int(math.ceil(max(ys)))):
+            e = 0.02
+            if all(inside(i + u, j + v) for u in (e, 0.5, 1 - e) for v in (e, 0.5, 1 - e)):
+                out.append((i, j))
+    return out
+
+
+def underside_id(L):
+    """(big, small) underside label: d66 tiles show their chart code, starting rooms START n."""
+    return (str(L["roll"]), "d66") if L["table"] == "d66" else (f"S{L['roll']}", "START")

@@ -5,3 +5,9 @@ __pycache__/
 
 # sliced G-code projects: regenerate with tools/module_projects.py / tools/bambu_plate.py
 *.gcode.3mf
+
+# print plan intermediates: regenerate with tools/print_plan.py
+print_plan/parts/
+print_plan/*.log
+print_plan/bambu_result.json
+print_plan/assembled.3mf

@@ -1,0 +1,92 @@
+{
+ "schema": "dungeon-forge/interface/1",
+ "status": "candidate v1 after prototype feedback 2026-12-23 (issues #1-#5); not physically validated",
+ "pitch_mm": 44.45,
+ "footprint_clearance_mm": 0.15,
+ "foundation_top_mm": 6.4,
+ "flagstone_height_mm": 1.0,
+ "mortar_gap_mm": 1.0,
+ "wall_thickness_mm": 4.0,
+ "wall_height_above_floor_mm": 14.0,
+ "capstone_height_mm": 2.5,
+ "capstone_inner_overhang_mm": 0.6,
+ "masonry_course_mm": 3.5,
+ "masonry_groove_depth_mm": 0.6,
+ "door_jamb_mm": [
+  1.5,
+  2.5
+ ],
+ "tray_rib_width_mm": 4.0,
+ "tray_rib_height_mm": 2.5,
+ "tray_peg_diameter_mm": 5.0,
+ "tray_peg_height_mm": 2.5,
+ "tray_peg_chamfer_mm": 0.8,
+ "pocket_radial_clearance_mm": 0.3,
+ "pocket_extra_depth_mm": 0.4,
+ "underside_id_depth_mm": 0.6,
+ "notes": "v1: 1.75 in pitch with 4 mm walls (Rob 2026-12-24) so 1-cell corridors give 36.15 mm clear (32 mm base + 2.07 mm each side). Map 20 x 28 cells = 889 x 1244.6 mm. Every tray/module/door dimension derives from this file. v0 (38.1 mm, 6 mm walls) = first printed prototypes, not interoperable. Gate posts stay inside the wall thickness (depth 0) so doorways keep full clearance.",
+ "door_post_mm": {
+  "width": 3.5,
+  "depth": 0.0,
+  "above_wall": 4.0
+ },
+ "pilaster_mm": {
+  "size": 4.0,
+  "cap_above_wall": 1.2
+ },
+ "masonry_course_choices_mm": [
+  2.8,
+  3.4,
+  4.0,
+  4.6
+ ],
+ "flagstone_bevel_mm": 0.35,
+ "base_gauges_mm": [
+  28,
+  32
+ ],
+ "base_handling_allowance_mm": 1.5,
+ "floor_cell_line_mm": 1.6,
+ "floor_deco_seam_mm": {
+  "width": 0.5,
+  "depth": 0.35
+ },
+ "door_slot_mm": {
+  "width": 2.9,
+  "depth": 1.8,
+  "door_thickness": 2.4,
+  "side_clearance": 0.3
+ },
+ "underside_id": {
+  "big_mm": 9.0,
+  "small_mm": 3.2,
+  "depth_mm": 0.6
+ },
+ "wall_details": {
+  "spacing_mm": [
+   55,
+   95
+  ],
+  "min_height_above_floor_mm": 4.5,
+  "sconce": {
+   "width": 4.5,
+   "protrusion": 2.8,
+   "flame_height": 4.5
+  },
+  "skull_niche": {
+   "width": 7.0,
+   "depth": 2.4,
+   "height": 6.0
+  },
+  "ring": {
+   "radius": 2.0,
+   "wire": 0.45,
+   "protrusion": 1.2
+  },
+  "weights": {
+   "sconce": 5,
+   "skull": 3,
+   "ring": 2
+  }
+ }
+}

@@ -1,0 +1,408 @@
+{
+ "games": 1000,
+ "seed": 1,
+ "per_module": {
+  "start-1": {
+   "mean": 0.159,
+   "p90": 1,
+   "p95": 1,
+   "p99": 1,
+   "max": 1,
+   "games_using": 159
+  },
+  "start-2": {
+   "mean": 0.169,
+   "p90": 1,
+   "p95": 1,
+   "p99": 1,
+   "max": 1,
+   "games_using": 169
+  },
+  "start-3": {
+   "mean": 0.184,
+   "p90": 1,
+   "p95": 1,
+   "p99": 1,
+   "max": 1,
+   "games_using": 184
+  },
+  "start-4": {
+   "mean": 0.175,
+   "p90": 1,
+   "p95": 1,
+   "p99": 1,
+   "max": 1,
+   "games_using": 175
+  },
+  "start-5": {
+   "mean": 0.149,
+   "p90": 1,
+   "p95": 1,
+   "p99": 1,
+   "max": 1,
+   "games_using": 149
+  },
+  "start-6": {
+   "mean": 0.164,
+   "p90": 1,
+   "p95": 1,
+   "p99": 1,
+   "max": 1,
+   "games_using": 164
+  },
+  "d66-11": {
+   "mean": 0.422,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 300
+  },
+  "d66-12": {
+   "mean": 0.422,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 304
+  },
+  "d66-13": {
+   "mean": 0.413,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 292
+  },
+  "d66-14": {
+   "mean": 0.397,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 296
+  },
+  "d66-15": {
+   "mean": 0.417,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 306
+  },
+  "d66-16": {
+   "mean": 0.397,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 309
+  },
+  "d66-21": {
+   "mean": 0.417,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 304
+  },
+  "d66-22": {
+   "mean": 0.4,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 302
+  },
+  "d66-23": {
+   "mean": 0.431,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 319
+  },
+  "d66-24": {
+   "mean": 0.394,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 294
+  },
+  "d66-25": {
+   "mean": 0.417,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 300
+  },
+  "d66-26": {
+   "mean": 0.449,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 323
+  },
+  "d66-31": {
+   "mean": 0.44,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 331
+  },
+  "d66-32": {
+   "mean": 0.411,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 6,
+   "games_using": 294
+  },
+  "d66-33": {
+   "mean": 0.41,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 304
+  },
+  "d66-34": {
+   "mean": 0.385,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 3,
+   "games_using": 291
+  },
+  "d66-35": {
+   "mean": 0.398,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 310
+  },
+  "d66-36": {
+   "mean": 0.407,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 310
+  },
+  "d66-41": {
+   "mean": 0.406,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 303
+  },
+  "d66-42": {
+   "mean": 0.437,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 318
+  },
+  "d66-43": {
+   "mean": 0.387,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 286
+  },
+  "d66-44": {
+   "mean": 0.431,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 321
+  },
+  "d66-45": {
+   "mean": 0.423,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 304
+  },
+  "d66-46": {
+   "mean": 0.405,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 300
+  },
+  "d66-51": {
+   "mean": 0.375,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 6,
+   "games_using": 277
+  },
+  "d66-52": {
+   "mean": 0.412,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 307
+  },
+  "d66-53": {
+   "mean": 0.422,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 6,
+   "games_using": 318
+  },
+  "d66-54": {
+   "mean": 0.407,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 300
+  },
+  "d66-55": {
+   "mean": 0.436,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 308
+  },
+  "d66-56": {
+   "mean": 0.413,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 310
+  },
+  "d66-61": {
+   "mean": 0.382,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 6,
+   "games_using": 291
+  },
+  "d66-62": {
+   "mean": 0.373,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 271
+  },
+  "d66-63": {
+   "mean": 0.391,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 7,
+   "games_using": 289
+  },
+  "d66-64": {
+   "mean": 0.412,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 5,
+   "games_using": 308
+  },
+  "d66-65": {
+   "mean": 0.434,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 314
+  },
+  "d66-66": {
+   "mean": 0.413,
+   "p90": 1,
+   "p95": 2,
+   "p99": 3,
+   "max": 4,
+   "games_using": 308
+  }
+ },
+ "summary": {
+  "n": {
+   "mean": 15.786,
+   "p50": 14,
+   "p95": 39,
+   "max": 54
+  },
+  "truncated": {
+   "mean": 5.327,
+   "p50": 3,
+   "p95": 18,
+   "max": 31
+  },
+  "doors": {
+   "mean": 25.335,
+   "p50": 22,
+   "p95": 63,
+   "max": 95
+  },
+  "door_conn": {
+   "mean": 10.026,
+   "p50": 8,
+   "p95": 27,
+   "max": 43
+  },
+  "cells": {
+   "mean": 138.643,
+   "p50": 126,
+   "p95": 320,
+   "max": 428
+  },
+  "final_boss_found": 0.657
+ },
+ "plans_k_copies_each": {
+  "1": {
+   "modules_printed": 42,
+   "games_never_short": 0.357,
+   "mean_tiles_short": 3.864,
+   "p95_tiles_short": 15,
+   "max_tiles_short": 28
+  },
+  "2": {
+   "modules_printed": 78,
+   "games_never_short": 0.666,
+   "mean_tiles_short": 0.849,
+   "p95_tiles_short": 5,
+   "max_tiles_short": 12
+  },
+  "3": {
+   "modules_printed": 114,
+   "games_never_short": 0.902,
+   "mean_tiles_short": 0.159,
+   "p95_tiles_short": 1,
+   "max_tiles_short": 6
+  },
+  "4": {
+   "modules_printed": 150,
+   "games_never_short": 0.979,
+   "mean_tiles_short": 0.03,
+   "p95_tiles_short": 0,
+   "max_tiles_short": 4
+  }
+ },
+ "coverage_if_print_p95_each": 0.666,
+ "coverage_if_print_p99_each": 0.902,
+ "coverage_if_print_max_each": 1.0
+}

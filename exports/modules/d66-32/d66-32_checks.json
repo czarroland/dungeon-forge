@@ -3,7 +3,7 @@
  "seed": 354,
  "regions": {
   "black": {
-   "volume_mm3": 91433.7,
+   "volume_mm3": 124843.2,
    "nonmanifold_edges": 0,
    "z": [
     -0.0,
@@ -11,7 +11,7 @@
    ]
   },
   "slate": {
-   "volume_mm3": 58536.9,
+   "volume_mm3": 51868.1,
    "nonmanifold_edges": 0,
    "z": [
     6.4,
@@ -19,7 +19,7 @@
    ]
   },
   "beige": {
-   "volume_mm3": 11917.2,
+   "volume_mm3": 10131.7,
    "nonmanifold_edges": 0,
    "z": [
     6.4,
@@ -27,11 +27,11 @@
    ]
   },
   "white": {
-   "volume_mm3": 23.7,
+   "volume_mm3": 72.4,
    "nonmanifold_edges": 0,
    "z": [
     7.4,
-    9.27
+    11.98
    ]
   }
  },
@@ -49,7 +49,20 @@
  "skipped_cutter_groups": {
   "masonry": 0,
   "caps": 0,
-  "features": 0
+  "features": 0,
+  "door_slots": 0
+ },
+ "underside_id": [
+  "32",
+  "d66"
+ ],
+ "door_slots": 6,
+ "interface": "interface_v1.json",
+ "wall_details": {
+  "sconce": 8,
+  "ring": 1,
+  "skull": 2,
+  "dropped": 0
  },
  "bbox": [
   [
@@ -58,11 +71,11 @@
    -0.0
   ],
   [
-   190.35,
-   152.25,
+   222.1,
+   177.65,
    25.4
   ]
  ],
- "clear_corridor_width_mm": 25.8,
+ "clear_corridor_width_mm": 36.15,
  "ok": true
 }

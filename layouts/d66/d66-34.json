@@ -7,8 +7,8 @@
  "units": "cell",
  "axes": "x right, y down, origin top-left",
  "size": [
-  8,
-  5.0
+  7,
+  5
  ],
  "outline": [
   [
@@ -16,11 +16,11 @@
    2
   ],
   [
-   8,
+   7,
    2
   ],
   [
-   8,
+   7,
    3
   ],
   [
@@ -31,7 +31,7 @@
  "circles": [
   {
    "center": [
-    4.5,
+    3.5,
     2.5
    ],
    "r": 2.5
@@ -48,14 +48,14 @@
   },
   {
    "cell": [
-    7,
+    6,
     2
    ],
    "side": "E",
    "type": "door"
   }
  ],
- "notes": "Circular room. ADAPTED: in the book the corridors sit half a square off the grid; here the circle (5 across) is centred on a square so the corridors align with the tray.",
+ "notes": "Circular room. ADAPTED: circle (5 across) centred on a square so corridors align with the tray; corridors shortened to 1 square each side (book: 2 west, 1 east) so the module is 7 squares long and fits the A2L bed at the v1 pitch.",
  "source": "Four Against Darkness rulebook (owner's copy), Tile Generation pp. 149-151; transcribed 2026-12-20 for the owner's personal use with his permission",
  "verified": false
 }

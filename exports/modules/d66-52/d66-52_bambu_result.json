@@ -1,113 +1,113 @@
 {
     "error_string": "Success.",
     "layer_height": 0.1599999964237213,
-    "peak_rss_mb": 491.94140625,
+    "peak_rss_mb": 613.375,
     "plate_index": 0,
     "return_code": 0,
     "sliced_plates": [
         {
             "feature_type_times": {
-                "Bottom surface": 478.44378662109375,
-                "Bridge": 959.5087890625,
-                "Custom": 35.17921829223633,
-                "Flush": 761.7032470703125,
-                "Gap infill": 111.00071716308594,
-                "Inner wall": 3815.77099609375,
-                "Internal solid infill": 3042.099365234375,
-                "Outer wall": 2321.468017578125,
-                "Overhang wall": 259.345703125,
-                "Prime tower": 726.0648193359375,
-                "Sparse infill": 3444.8984375,
-                "Top surface": 767.639892578125,
-                "Travel": 2496.705322265625,
-                "Undefined": 2481.01611328125
+                "Bottom surface": 630.3440551757813,
+                "Bridge": 1179.486083984375,
+                "Custom": 35.2725944519043,
+                "Flush": 1596.8031005859375,
+                "Gap infill": 375.8321533203125,
+                "Inner wall": 4184.67724609375,
+                "Internal solid infill": 4264.0849609375,
+                "Outer wall": 2700.719970703125,
+                "Overhang wall": 287.4927673339844,
+                "Prime tower": 892.717529296875,
+                "Sparse infill": 2722.099365234375,
+                "Top surface": 903.0286865234375,
+                "Travel": 3193.858642578125,
+                "Undefined": 3178.075927734375
             },
-            "filament_change_times": 19,
+            "filament_change_times": 37,
             "filaments": [
                 {
                     "filament_id": "GFA01",
                     "id": 1,
-                    "main_used_g": 70.25145721435547,
-                    "total_used_g": 71.99606323242188
+                    "main_used_g": 91.07870483398438,
+                    "total_used_g": 92.82330322265625
                 },
                 {
                     "filament_id": "GFA01",
                     "id": 2,
-                    "main_used_g": 49.83552932739258,
-                    "total_used_g": 54.121334075927734
+                    "main_used_g": 64.05970764160156,
+                    "total_used_g": 69.88214111328125
                 },
                 {
                     "filament_id": "GFA01",
                     "id": 3,
-                    "main_used_g": 15.037431716918945,
-                    "total_used_g": 16.387720108032227
+                    "main_used_g": 11.546245574951172,
+                    "total_used_g": 13.211689949035645
                 },
                 {
                     "filament_id": "GFA01",
                     "id": 4,
-                    "main_used_g": 0.878638744354248,
-                    "total_used_g": 3.3095462322235107
+                    "main_used_g": 0.5137796998023987,
+                    "total_used_g": 8.397597312927246
                 }
             ],
             "id": 1,
             "layer_filament_change": 0,
-            "main_predication": 17695.9765625,
+            "main_predication": 20440.689453125,
             "obj_cached_cnt": 0,
             "objects": [
                 {
                     "bbox": {
-                        "depth": 268.9833984375,
+                        "depth": 313.8846740722656,
                         "height": 25.399999618530273,
-                        "width": 268.9833984375,
-                        "x": 17.05275535583496,
-                        "y": 38.963802337646484,
+                        "width": 313.8846740722656,
+                        "x": -7.642975330352783,
+                        "y": 18.758222579956055,
                         "z": 2.3162840534496354e-09
                     },
                     "id": 5,
                     "name": ".work",
-                    "triangle_count": 40460
+                    "triangle_count": 90526
                 }
             ],
             "times": {
-                "conflict_check_time": 55,
-                "detect_overhangs_time": 6,
-                "export_gcode_time": 906,
-                "flush_plan_time": 0,
-                "generate_support_material_time": 92,
-                "infill_generate_time": 177,
-                "infill_time": 717,
+                "conflict_check_time": 84,
+                "detect_overhangs_time": 8,
+                "export_gcode_time": 1177,
+                "flush_plan_time": 1,
+                "generate_support_material_time": 117,
+                "infill_generate_time": 198,
+                "infill_time": 676,
                 "ironing_time": 0,
-                "make_perimeters_time": 202,
+                "make_perimeters_time": 252,
                 "multifilament_segment_2d_time": 0,
-                "other_slice_time": 1,
-                "prepare_infill_time": 540,
-                "region_split_time": 0,
+                "other_slice_time": 2,
+                "prepare_infill_time": 478,
+                "region_split_time": 2,
                 "skirt_brim_time": 5,
-                "slice_layers_time": 66,
-                "sliced_time": 2029,
-                "sliced_time_with_cache": 911,
+                "slice_layers_time": 78,
+                "sliced_time": 2391,
+                "sliced_time_with_cache": 1182,
                 "support_detect_time": 0,
                 "support_interface_time": 0,
                 "support_normal_generate_time": 0,
                 "support_toolpath_time": 0,
                 "support_tree_generate_time": 0,
-                "toolpath_time": 26,
-                "wall_time": 136,
-                "wipe_tower_time": 17
+                "toolpath_time": 49,
+                "wall_time": 172,
+                "wipe_tower_time": 21
             },
-            "total_predication": 19203.203125,
-            "triangle_count": 40460,
-            "warning_message": "It seems object .work has floating cantilever. Please re-orient the object or enable support generation."
+            "total_predication": 22949.66796875,
+            "triangle_count": 90526,
+            "warning_message": ""
         }
     ],
     "sparse_infill_density": 25.0,
     "times": {
-        "export_3mf_time": 627,
+        "export_3mf_time": 874,
         "export_slicedata_time": 0,
-        "export_time": 631,
-        "import_time": 67,
+        "export_time": 878,
+        "import_time": 132,
         "load_slicedata_time": 0,
-        "prepare_time": 75
+        "prepare_time": 145
     },
     "upward_compatible_machine": [
         "Bambu Lab H2S 0.4 nozzle",

@@ -8,11 +8,11 @@
 | Filament | Four ordinary matte PLAs, 1.75 mm | User specified |
 | Nozzle | 0.4 mm | User specified |
 | Map | 20 × 28 cells | Tray architecture approved; confirm edition-specific dimensions |
-| Grid pitch | 38.1 mm (1.5 in), Rob 2026-12-20; 1-wide corridor 25.8 mm clear | Fits 25 mm bases, not 32 mm in corridors; test |
+| Grid pitch | **44.45 mm (1.75 in), interface v1, Rob 2026-12-24**; 1-wide corridor 36.15 mm clear | 28 and 32 mm bases pass `tools/clearance_check.py` (start-4 pinch: 32 mm without full allowance); physical test pending |
 | Tray | Reusable black, interlocking sections, drop-in locating grid | Approved architecture; section count and detail unvalidated |
 | Foundation | 6 mm | Proposed, not validated |
 | Wall height above floor | 14 mm | Proposed, not validated |
-| Wall thickness | 6 mm | Proposed, not validated |
+| Wall thickness | 4 mm (v1; v0 prototypes 6 mm) | Chosen with the 1.75 in pitch so every module fits the A2L bed |
 | Layer height | 0.16 mm | Proposed slicer baseline |
 | Wall loops | 3 | Proposed baseline |
 | Sparse infill | 25% | Proposed baseline; minimize total material |
@@ -20,6 +20,26 @@
 | Module | One-piece, no mandated painting/assembly | Requirement |
 
 A2L manufacturer announcement: https://blog.bambulab.com/bambu-lab-a2l-creative-playground-extra-large/ . Nominal dimensions do not establish usable plate area after edge margins, purge tower and machine-specific constraints.
+
+## Interface v1 (2026-12-24, after the first physical prototypes)
+
+`generator/interface_v1.json` is the single source for every dimension; `generator/geom.py`
+reads it (set `DF_INTERFACE=interface_v0.json` to regenerate the printed v0 prototypes).
+v0 (38.1 mm pitch, 6 mm walls) parts are not interoperable with v1.
+
+- Pitch 44.45 mm, walls 4 mm inside the footprint, footprint clearance 0.15 mm: 1-cell clear width 36.15 mm.
+- Base clearance regression for 28 and 32 mm bases + 1.5 mm/side handling allowance along every
+  cell, step, junction and exit (`tools/clearance_check.py`, report in `reports/clearance_v1.md`).
+- Movement grid: each logical cell is one flagstone framed by a 1.6 mm black line; decorative seams
+  are 0.5 mm grey grooves that never reach the black (issue #3).
+- Door slots: 2.9 mm wide, 1.8 mm deep in both wall ends of every door gap, open at the top; doors
+  print flat (beige panel 2.2/2.4/2.6 mm + black straps), `generator/blender_door.py` (issue #4).
+- Gate posts stay inside the wall thickness and rise 4 mm above it; pilasters only in right-angle room corners.
+- Underside label: d66 tiles engrave their chart code large (e.g. `21` with `d66`), starting rooms `S1`..`S6`
+  with `START`, mirrored to read from below, in a cell centre clear of all pockets (issue #5).
+- Wall details: sconces (slate bracket, beige flame at cap height), skull niches (white skull flush
+  with the face), iron rings; interior faces only, nothing projecting below 4.5 mm above the floor.
+- Tray: 15 sections (columns 7/7/6, rows 6/6/6/5/5), largest 322.7 x 278.2 mm (`generator/tray_batch.py`).
 
 ## Map tray architecture (approved 2026-12-19)
 

@@ -27,6 +27,10 @@ Build the dungeon as you explore: place each room or corridor into the black tra
 
 `exports/modules/<id>/` holds every chart module as a ready four-colour Bambu project (`<id>_A2L.3mf`), its A2L slice, colour STLs, previews and checks; see [exports/modules/README.md](exports/modules/README.md), [SUMMARY.md](exports/modules/SUMMARY.md) and `renders/modules_overview.png`.
 
+## Print plan
+
+[print_plan/PLAN.md](print_plan/PLAN.md) lists how many of each plate to print, sized by a 1000-game simulation of 4AD map generation (`tools/simulate_4ad.py`, [reports/simulation_1000.json](reports/simulation_1000.json)). Three of each d66 module cover 90% of simulated games with no missing tile. Open `print_plan/goblin_forge_print_plan.3mf` in Bambu Studio: all 35 distinct plates are in that one project. Rebuild it with `python3 tools/print_plan.py`.
+
 ## Current status
 
 All 42 modules generated, checked and sliced; Plate 000 sliced. No physical prints yet. Terrain is the immediate focus; Goblin Toe Monster Foundry (0.2 mm nozzle, four-color miniatures) is a later companion line.

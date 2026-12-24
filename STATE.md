@@ -51,3 +51,25 @@ Exact installed slicer version, spool profiles, actual base dimensions, edition 
 - Masonry and cap cutters are applied in groups; groups that would open the mesh are undone and counted in each `_checks.json` (`skipped_cutter_groups`). start-4 and start-5 (diagonal walls) lost 14 masonry groups each and look plainer; d66-25/34/36 and start-3 lost 4-9. Improve the diagonal/arc masonry before release.
 - d66-46 uses `style_seed: 7` (the default seed left one open edge).
 - Whole collection, one of each: about 5.0 kg in models, 0.24 kg prime tower, 0.22 kg purge (`exports/modules/SUMMARY.md`).
+
+## Interface v1 — prototype feedback 2026-12-23/24 (issues #1-#5)
+Rob printed v0 (38.1 mm, 6 mm walls): even 28 mm bases could not pass corridors, the movement grid was hard to
+count, and doors/IDs were requested. Rob chose 1.75 in pitch with 4 mm walls (keeps every module within the
+A2L bed; d66-34 corridors shortened to 1 cell). Implemented, geometry-checked and sliced only — not printed:
+- #1/#2 one pitch for tray, modules, doors, coupons; clearance regression passes 28 and 32 mm everywhere
+  except start-4 (diagonal zig-zag pinch: 32 mm fits with 0.36 mm/side, not the full 1.5 mm allowance).
+- #3 one flagstone per cell with black grid lines; #4 door slots + printable doors in three thicknesses;
+  #5 d66 code / START n engraved underneath, recorded in each `_checks.json`.
+- Wall details (sconces, skull niches, rings) added per Rob's request.
+- Next: print Plate 000 v1 (coupons, tray seam, corridor + room + doors, 28/32 mm gauges) before reprinting.
+
+## Print quantities 2026-12-24 (simulation, not printed)
+- `tools/simulate_4ad.py` plays out 1000 map generations (d6 start, d66 tiles placed through exits, wandering
+  monsters, Final Boss at d6 + Major Foes >= 6; the party never dies, so it is an upper bound on map size).
+  Tiles per game: mean 15.8, median 14, p95 39. Doors opened: median 8, p95 27.
+- Copies of every d66 vs games never short of a tile: 1 -> 36%, 2 -> 67%, 3 -> 90%, 4 -> 98%.
+  Rob chose 3 of each d66, 1 of each start, 12 doors (2.4 mm).
+- `tools/print_plan.py` packs that into 35 distinct plates (67 prints) in one Bambu project with a prime-tower
+  corner per plate and flush into infill: about 18.3 kg and 587 printer hours (slicer estimates).
+- `tools/floor_check.py` checks every module for walls or details hanging over a cell centre. It found a masonry
+  boolean that left a slate sheet over d66-35's floor; `safe_cut` now rolls such cuts back. All 42 modules pass.
