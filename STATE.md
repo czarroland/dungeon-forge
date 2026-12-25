@@ -70,6 +70,29 @@ A2L bed; d66-34 corridors shortened to 1 cell). Implemented, geometry-checked an
 - Copies of every d66 vs games never short of a tile: 1 -> 36%, 2 -> 67%, 3 -> 90%, 4 -> 98%.
   Rob chose 3 of each d66, 1 of each start, 12 doors (2.4 mm).
 - `tools/print_plan.py` packs that into 35 distinct plates (67 prints) in one Bambu project with a prime-tower
-  corner per plate and flush into infill: about 18.3 kg and 587 printer hours (slicer estimates).
+  corner per plate and flush into infill: about 18.6 kg and 709 printer hours (slicer estimates, after the carved stone pass below).
 - `tools/floor_check.py` checks every module for walls or details hanging over a cell centre. It found a masonry
   boolean that left a slate sheet over d66-35's floor; `safe_cut` now rolls such cuts back. All 42 modules pass.
+
+## Carved stone, sculpted sconces, anti-clump flush 2026-12-24 (sliced, not printed)
+- Stone is real carved geometry (a normal map cannot print), modelled on the ashlar reference photos
+  (`generator/stone_field.py`, settings `stone_field` in interface_v1.json; replaces the old masonry
+  grooves, floor seams and the 0.3 mm grain):
+  - walls: courses of rectangular blocks laid out along each wall loop, 0.9 mm wide x 0.95 mm deep
+    mortar, chamfered block edges, pitted faces (max 0.38 mm), some blocks set back; at least 1.8 mm
+    core is kept behind every carved face.
+  - floors: each grid square is 1-4 flagstones (shallow grey seams; the black grid line still marks the
+    movement square, #3) with rounded irregular edges and a crinkled, pitted face; up to 0.9 mm of the
+    1.0 mm slab.
+  - caps: rough blocks with rounded edges.
+  Carve-only, so clearances only grow and colour regions never overlap. Door slots, wall details and
+  bones keep a faded untextured margin (bones follow their real shape). The mesh is refined adaptively
+  where the relief changes. `tools/render_stone.py` renders close-ups under a raking light.
+- Sconces are sculpted in Blender (shield backplate with rivets, 45 deg arm, flared cup with rolled rim,
+  twisting three-lick flame), voxel-fused and smoothed; all overhangs at most 45 deg.
+  `tools/render_closeup.py` renders one. Build totals: 190 sconces, 125 skulls, 70 rings, 34 dropped.
+- Colour-change flush at 230 °C instead of 240 °C (profiles/a2l-04mm/README.md) to cut drool that trips
+  the A2L's clumping sensor at the purge wiper.
+- Known issue: the standalone `exports/doors/door_t*_A2L` projects slice in black only; the doors in the
+  print plan are correct (planks slot 3, straps slot 1).
+- Size: carved module STLs are 10-40 MB; the print plan project is 577 MB, so large files go through Git LFS (.gitattributes).

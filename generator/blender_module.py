@@ -34,6 +34,8 @@ from geom import IF, P, g, F, t, FLOOR, TOP, inset, area, clean
 
 CAP = IF["capstone_height_mm"]; MG = IF["mortar_gap_mm"]; GD = IF["masonry_groove_depth_mm"]
 COURSES = IF["masonry_course_choices_mm"]; BEV = IF["flagstone_bevel_mm"]
+SF = IF.get("stone_field", {}); SF_ON = bool(SF.get("enabled"))
+if SF_ON: BEV = 0.0          # stone_field rounds the flagstone edges itself
 L = geom.load(a.layout)
 seed = a.seed if a.seed is not None else L.get("style_seed", sum(ord(c) for c in L["id"]))
 rng = random.Random(seed)
@@ -338,7 +340,7 @@ while True:
     if z + h > TOP - CAP - 1.2: break
     z += h; zb.append(z)
 groups = []
-for loop in wall_loops:
+for loop in ([] if SF_ON else wall_loops):
     for z0 in zb:                           # bed joints, one group each
         groups.append([ring(loop, GD, z0, z0 + 0.7)])
     edges = [FLOOR] + zb + [TOP - CAP - 0.4]
@@ -386,7 +388,7 @@ near = lambda x, y: any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in avoid)
 
 
 def wedge_bracket(c, u, n, w, pr, z0, z1):
-    """Slate bracket on the wall: 45 deg underside from z0, full protrusion pr up to z1."""
+    """Slate bracket on the wall: 45 deg underside from z0, full protrusion pr up to z1 (fallback only)."""
     v = []
     for sx in (-1, 1):
         base = c + u * (sx * w / 2)
@@ -395,6 +397,109 @@ def wedge_bracket(c, u, n, w, pr, z0, z1):
               tuple((base - n * 0.3).to_3d() + Vector((0, 0, z1)))]
     f = [[0, 1, 4, 3, 2][::-1], [5, 6, 9, 8, 7], [0, 5, 6, 1], [1, 6, 9, 4], [4, 9, 8, 3], [3, 8, 7, 2], [2, 7, 5, 0]]
     return mesh_obj("bracket", v, f)
+
+
+def _w(c, u, n, a, b, z):
+    """Wall-local (a along the wall, b out into the room, z up) to world."""
+    p = c + u * a + n * b
+    return (p.x, p.y, z)
+
+
+def lathe(name, c, u, n, b0, prof, segs=24):
+    """Surface of revolution around the vertical axis at (a=0, b=b0); prof = [(r, z)] bottom to top, capped."""
+    v, f = [], []
+    for r, z in prof:
+        for k in range(segs):
+            th = 2 * math.pi * k / segs
+            v.append(_w(c, u, n, r * math.cos(th), b0 + r * math.sin(th), z))
+    for i in range(len(prof) - 1):
+        for k in range(segs):
+            a0, a1 = i * segs + k, i * segs + (k + 1) % segs
+            f.append([a0, a1, a1 + segs, a0 + segs])
+    v.append(_w(c, u, n, 0, b0, prof[0][1])); v.append(_w(c, u, n, 0, b0, prof[-1][1]))
+    bot, top = len(v) - 2, len(v) - 1; last = (len(prof) - 1) * segs
+    for k in range(segs):
+        f.append([bot, (k + 1) % segs, k]); f.append([top, last + k, last + (k + 1) % segs])
+    return mesh_obj(name, v, f)
+
+
+def tube(name, pts, r, segs=12):
+    """Round tube along a 3D polyline (world coordinates), capped."""
+    pts = [Vector(p) for p in pts]; v, f = [], []
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        a = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized(); b = d.cross(a)
+        for k in range(segs):
+            th = 2 * math.pi * k / segs
+            v.append(tuple(p + a * (r * math.cos(th)) + b * (r * math.sin(th))))
+    for i in range(len(pts) - 1):
+        for k in range(segs):
+            a0, a1 = i * segs + k, i * segs + (k + 1) % segs
+            f.append([a0, a1, a1 + segs, a0 + segs])
+    v.append(tuple(pts[0])); v.append(tuple(pts[-1])); s0, s1 = len(v) - 2, len(v) - 1; last = (len(pts) - 1) * segs
+    for k in range(segs):
+        f.append([s0, (k + 1) % segs, k]); f.append([s1, last + k, last + (k + 1) % segs])
+    return mesh_obj(name, v, f)
+
+
+def organic(o, voxel=0.1, smooth=4):
+    """Fuse overlapping pieces into one closed skin and soften it (forged / sculpted look)."""
+    r_ = o.modifiers.new("r", "REMESH"); r_.mode = "VOXEL"; r_.voxel_size = voxel
+    s_ = o.modifiers.new("s", "CORRECTIVE_SMOOTH"); s_.iterations = smooth; s_.smooth_type = "LENGTH_WEIGHTED"
+    s_.use_only_smooth = True
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier="r"); bpy.ops.object.modifier_apply(modifier="s")
+    return o
+
+
+def sculpted_sconce(c, u, n, z0, z1, seed_):
+    """Forged-iron torch sconce (slate) with a twisting flame (beige).
+    Backplate shield, an arm rising at 45 deg, a flared cup with a rolled rim whose flat top is z1
+    (the slate/beige split), and a flame of three twisting licks sitting on that top.
+    Every downward-facing surface is 45 deg or steeper: prints without supports."""
+    sc_ = WD["sconce"]; bc = sc_["cup_offset"]; rc = sc_["cup_radius"]; fh = sc_["flame_height"]
+    # backplate: pointed shield, 0.7 proud of the wall face, 0.4 into the wall
+    hw = sc_["width"] / 2; zt = z1 - 1.0
+    outline = [(-hw, zt), (hw, zt), (hw, z0 + 2.2), (0, z0), (-hw, z0 + 2.2)]
+    v = [_w(c, u, n, a, b, z) for b in (-0.4, 0.7) for a, z in outline]; m = len(outline)
+    f = [list(range(m))[::-1], list(range(m, 2 * m))] + [[i, (i + 1) % m, (i + 1) % m + m, i + m] for i in range(m)]
+    plate = mesh_obj("plate", v, f)
+    rivets = []
+    for a, z in ((0, zt - 0.8), (-hw + 0.8, z0 + 2.6), (hw - 0.8, z0 + 2.6)):
+        ctr = Vector(_w(c, u, n, a, 0.7, z))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.45, segments=10, ring_count=6, location=tuple(ctr))
+        rivets.append(bpy.context.active_object)
+    # arm: from the low point of the plate up and out at 45 deg into the cup's underside
+    za = z0 + 1.2; zb = z1 - 2.0
+    arm = tube("arm", [_w(c, u, n, 0, 0.3 + t_ * (bc - 0.3), za + t_ * (zb - za) + 0.35 * math.sin(math.pi * t_)) for t_ in
+                       [i / 8 for i in range(9)]], 0.55)
+    # cup: flared bowl, rolled rim, flat top at z1
+    cup = lathe("cup", c, u, n, bc, [(0.45, z1 - 2.6), (0.75, z1 - 2.0), (1.15, z1 - 1.2), (rc - 0.15, z1 - 0.45), (rc, z1 + 0.3)])
+    rim = tube("rim", [_w(c, u, n, (rc - 0.1) * math.cos(2 * math.pi * k / 24), bc + (rc - 0.1) * math.sin(2 * math.pi * k / 24),
+                          z1 - 0.35) for k in range(25)], 0.32, 8)
+    iron = organic(join([plate, arm, cup, rim] + rivets, "sconce_iron"), 0.09, 3)
+    boolean(iron, box("cap", -1e4, -1e4, z0 - 0.5, 1e4, 1e4, z1), "INTERSECT")      # flat top for the flame
+    # flame: radius tapers to a point, three licks twisting upward, slight lean away from the wall
+    rr = random.Random(seed_); twist = rr.uniform(2.5, 4.0) * rr.choice((-1, 1)); ph = rr.uniform(0, 2 * math.pi)
+    segs, rings = 24, 18; v, f = [], []
+    for i in range(rings):
+        t_ = i / (rings - 1) * 0.96
+        base = (rc - 0.35) * (1 - t_ ** 1.5) ** 0.85 * (1 + 0.18 * math.sin(math.pi * t_))
+        for k in range(segs):
+            th = 2 * math.pi * k / segs
+            r = base * (1 + 0.38 * t_ * math.sin(3 * th + twist * t_ + ph))
+            v.append(_w(c, u, n, r * math.cos(th), bc + 0.25 * t_ * t_ + r * math.sin(th), z1 + t_ * fh))
+    for i in range(rings - 1):
+        for k in range(segs):
+            a0, a1 = i * segs + k, i * segs + (k + 1) % segs
+            f.append([a0, a1, a1 + segs, a0 + segs])
+    v.append(_w(c, u, n, 0, bc, z1)); v.append(_w(c, u, n, 0, bc + 0.3, z1 + fh)); s0, s1 = len(v) - 2, len(v) - 1
+    last = (rings - 1) * segs
+    for k in range(segs):
+        f.append([s0, (k + 1) % segs, k]); f.append([s1, last + k, last + (k + 1) % segs])
+    flame = organic(mesh_obj("flame", v, f), 0.08, 2)
+    boolean(flame, box("fc", -1e4, -1e4, z1, 1e4, 1e4, z1 + fh + 2), "INTERSECT")   # sits exactly on the cup top
+    return iron, flame
 
 
 inner_segs = []
@@ -417,16 +522,19 @@ for a_, u, n, Ln in inner_segs:
             used_spots.append(c.copy())
             kind = rng.choices(kinds, weights=wts)[0]
             if kind == "sconce":
-                sc_ = WD["sconce"]; z1 = ZS; z0 = max(FLOOR + WD["min_height_above_floor_mm"], z1 - 6.5)
-                br = wedge_bracket(c, u, n, sc_["width"], sc_["protrusion"], z0, z1)
-                fc = c + n * (sc_["protrusion"] / 2 + 0.1)
-                bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=1.35, radius2=0.15, depth=sc_["flame_height"],
-                                                location=(fc.x, fc.y, z1 + sc_["flame_height"] / 2))
-                adds.append(("sconce", br, bpy.context.active_object))
+                sc_ = WD["sconce"]; z1 = ZS; z0 = max(FLOOR + WD["min_height_above_floor_mm"], z1 - 6.8)
+                br, fl = sculpted_sconce(c, u, n, z0, z1, rng.randrange(1 << 30))
+                if stats(br)[1] or stats(fl)[1]:              # never ship an open sculpt: fall back to the plain bracket
+                    bpy.data.objects.remove(br); bpy.data.objects.remove(fl)
+                    br = wedge_bracket(c, u, n, sc_["width"], sc_["protrusion"], z0, z1); fc = c + n * (sc_["protrusion"] / 2 + 0.1)
+                    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=1.35, radius2=0.15, depth=sc_["flame_height"],
+                                                    location=(fc.x, fc.y, z1 + sc_["flame_height"] / 2))
+                    fl = bpy.context.active_object; detail_count["sconce_fallback"] = detail_count.get("sconce_fallback", 0) + 1
+                adds.append(("sconce", br, fl))
             elif kind == "skull":
                 sk = WD["skull_niche"]
                 niche = obox("niche", tuple(c - n * (sk["depth"] / 2 - 0.2)), tuple(u), sk["width"] / 2, sk["depth"] / 2 + 0.2,
-                             FLOOR, FLOOR + sk["height"])
+                             FLOOR + 0.05, FLOOR + sk["height"])   # off the masonry's FLOOR plane
                 sc3 = c - n * (sk["depth"] - 2.05)         # skull stays behind the wall face
                 bpy.ops.mesh.primitive_uv_sphere_add(radius=2.0, segments=16, ring_count=12, location=(sc3.x, sc3.y, FLOOR + 2.6))
                 head = bpy.context.active_object
@@ -471,6 +579,11 @@ def apply_batch(items, op, target):
         k2 = target.data.copy()
         boolean(target, copy(it[1], "bt1"), op)
         if stats(target)[1] > nm0 or not floor_clear(target):
+            dbg("drop_" + it[0], target)
+            if os.environ.get("DF_DEBUG"):
+                bm_ = bmesh.new(); bm_.from_mesh(target.data)
+                print("   at", [tuple(round(c, 2) for c in (e.verts[0].co + e.verts[1].co) / 2) for e in bm_.edges if not e.is_manifold][:4],
+                      "tool bbox", [tuple(round(x, 1) for x in it[1].bound_box[0]), tuple(round(x, 1) for x in it[1].bound_box[6])]); bm_.free()
             o2 = target.data; target.data = k2; bpy.data.meshes.remove(o2)
         else:
             bpy.data.meshes.remove(k2); kept.append(it)
@@ -478,10 +591,15 @@ def apply_batch(items, op, target):
 
 
 dbg("slate_before_details", slate)
+kept_niches = apply_batch(niches, "DIFFERENCE", slate)     # cuts first: a later exact boolean can open
+dbg("slate_after_niches", slate)                             # the fine seams of the sculpted sconces
 kept_adds = apply_batch(adds, "UNION", slate)
 dbg("slate_after_adds", slate)
-kept_niches = apply_batch(niches, "DIFFERENCE", slate)
-dbg("slate_after_niches", slate)
+
+def wbox(o, pad):
+    cs = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return tuple(min(c[i] for c in cs) - pad for i in range(3)) + tuple(max(c[i] for c in cs) + pad for i in range(3))
+KO_BOXES = [wbox(it[1], 0.6) for it in kept_adds + kept_niches] + [wbox(it[2], 0.6) for it in kept_adds if it[2] is not None]
 for it in adds:
     bpy.data.objects.remove(it[1])
     if it not in kept_adds and it[2] is not None: bpy.data.objects.remove(it[2])
@@ -508,13 +626,13 @@ for i in range(Wc):
         h = IF["flagstone_height_mm"] + rng.uniform(-0.08, 0.06)
         slabs["beige" if rng.random() < 0.12 else "slate"].append(
             frustum("st", x0 + CL / 2, y0 + CL / 2, x0 + P - CL / 2, y0 + P - CL / 2, F, F + h, BEV))
-        for (u0, v0, u1, v1) in PATS[rng.choices(list(PAT_WEIGHTS), weights=list(PAT_WEIGHTS.values()))[0]]:
+        for (u0, v0, u1, v1) in [] if SF_ON else PATS[rng.choices(list(PAT_WEIGHTS), weights=list(PAT_WEIGHTS.values()))[0]]:
             a_ = Vector((x0 + u0 * P, y0 + v0 * P)); b_ = Vector((x0 + u1 * P, y0 + v1 * P)); d_ = b_ - a_
             c_ = (a_ + b_) / 2
             seams.append(obox("sm", (c_.x, c_.y), tuple(d_.normalized()), d_.length / 2 - CL, DS["width"] / 2,
                               FLOOR - DS["depth"], FLOOR + 1))
 xs_all = [p[0] for s in In for p in s]; ys_all = [p[1] for s in In for p in s]
-for k_ in range(int(Wc * Hc * 0.6)):          # a few jagged cracks
+for k_ in range(0 if SF_ON else int(Wc * Hc * 0.6)):          # a few jagged cracks
     cx, cy = rng.uniform(min(xs_all), max(xs_all)), rng.uniform(min(ys_all), max(ys_all))
     if not point_in(In, cx, cy): continue
     ang = rng.uniform(0, math.pi); p_ = Vector((cx, cy))
@@ -541,7 +659,7 @@ worn = [parts["beige"]] if "beige" in parts else []
 slate_st = [parts["slate"]] if "slate" in parts else []
 thresholds, gapstones = [], []
 for typ, side, (x0, y0, x1, y1) in gaps:
-    s_ = frustum("gap", x0 + MG / 2, y0 + MG / 2, x1 - MG / 2, y1 - MG / 2, F, FLOOR, 0.25)
+    s_ = frustum("gap", x0 + MG / 2, y0 + MG / 2, x1 - MG / 2, y1 - MG / 2, F, FLOOR, 0.0 if SF_ON else 0.25)
     (thresholds if typ in ("door", "entrance_door", "entrance") else gapstones).append(s_)
 
 # ------------------------------------------------------------------ bones
@@ -557,6 +675,11 @@ while len(bones) < want and tries < 300:
     ends = [(cxb + sg * ln / 2 * math.cos(ang), cyb + sg * ln / 2 * math.sin(ang)) for sg in (-1, 1)]
     if not all(point_in(inner, *e) for e in ends + [(cxb, cyb)]): continue
     if any(f_ and point_in([f_], cxb, cyb) for f_, _ in features): continue
+    (ax_, ay_), (bx_, by_) = ends                    # never across a cell centre: a base would rock on it
+    def _segd(px, py):
+        dx, dy = bx_ - ax_, by_ - ay_; tt = max(0.0, min(1.0, ((px - ax_) * dx + (py - ay_) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(px - ax_ - tt * dx, py - ay_ - tt * dy)
+    if any(_segd(x_, y_) < 3.0 for x_, y_ in CELL_CENTRES): continue
     bpy.ops.mesh.primitive_cylinder_add(radius=0.75, depth=ln, vertices=12, location=(cxb, cyb, FLOOR + 0.75), rotation=(0, math.pi / 2, ang))
     pb = [bpy.context.active_object]
     for ex, ey in ends:
@@ -572,6 +695,7 @@ while len(bones) < want and tries < 300:
     bones.append(b)
 
 # ------------------------------------------------------------------ regions
+KO_SHAPES = [(wbox(b_, 0.0), BVHTree.FromObject(b_, bpy.context.evaluated_depsgraph_get())) for b_ in bones]
 regions = {"black": [black], "slate": [slate] + slate_st + gapstones, "beige": [caps] + worn + thresholds + flames, "white": bones + skulls}
 objs = {}
 for k, lst in regions.items():
@@ -604,6 +728,117 @@ if "white" in objs:
             del objs["white"]
 for o in list(coll.objects):
     if o.name not in objs and o.name != "Envelope": bpy.data.objects.remove(o)
+
+
+# ------------------------------------------------------------------ surface texture: carved stone grain
+# A normal map cannot print, so the stone grain is real geometry: large exposed faces (flagstone tops,
+# capstone tops, wall faces) are refined to ~edge_mm triangles and their inner vertices pushed INTO the
+# material by a fractal stone pattern. Carve-only: clearances only grow, regions never overlap, face
+# borders stay put so every region stays closed. Door slots keep their exact size (keep-out).
+from mathutils import noise
+from mathutils.geometry import tessellate_polygon
+ST = IF["surface_texture"]
+SLOT_KO = [(r[0] - ST["slot_keepout_mm"], r[1] - ST["slot_keepout_mm"], r[2] + ST["slot_keepout_mm"],
+            r[3] + ST["slot_keepout_mm"]) for r in geom.door_slots(L, ox)]
+
+
+def stone_depth(co, amp):
+    q = co / ST["scale_mm"]
+    f = noise.fractal(q, 0.9, 2.1, 4, noise_basis="PERLIN_ORIGINAL")            # ~[-1, 1]
+    cell = noise.voronoi(q * 0.7, distance_metric="DISTANCE")[0]                # pits/chisel marks
+    d_ = 0.5 + 0.45 * f + 0.35 * max(0.0, 0.35 - cell[0]) / 0.35
+    return amp * min(1.0, max(0.0, d_))
+
+
+def texture_region(o, kind):
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+    lay = bm.faces.layers.int.new("tex")
+    def pick(f):
+        n = f.normal; c = f.calc_center_median()
+        if f.calc_area() < ST["min_face_area_mm2"]: return 0
+        if any(abs((v.co - c).dot(n)) > 0.02 for v in f.verts): return 0              # flat faces only (curved walls)
+        if any(r[0] <= c.x <= r[2] and r[1] <= c.y <= r[3] for r in SLOT_KO): return 0
+        if n.z > 0.95 and abs(c.z - FLOOR) < 0.35: return 1                       # flagstone tops
+        if kind == "beige" and n.z > 0.95 and c.z > TOP - 0.6: return 3            # capstone tops
+        if kind == "slate" and abs(n.z) < 0.15 and FLOOR + 0.2 < c.z < TOP - CAP: return 2   # wall faces
+        return 0
+    sel = []
+    for f in bm.faces:
+        f[lay] = pick(f)
+        if f[lay]: sel.append(f)
+    if not sel: bm.free(); return 0
+    def nmc(): return sum(1 for e in bm.edges if not e.is_manifold)
+    if os.environ.get("DF_DEBUG"): print("TEX", kind, "start nm", nmc())
+    bmesh.ops.triangulate(bm, faces=sel, ngon_method="EAR_CLIP")
+    if os.environ.get("DF_DEBUG"): print("TEX", kind, "tri nm", nmc())
+    # longest-edge bisection: the whole mesh is triangles (ear-clipped once, up front), and every long edge
+    # touching the textured area is split together with BOTH its triangles, so no face is ever re-fanned.
+    protect = set()
+    for f in [f for f in bm.faces if len(f.verts) > 3]:
+        vs = list(f.verts); nrm0 = f.normal.copy(); tag = f[lay]
+        tris = tessellate_polygon([[v.co for v in vs]])
+        ring = {frozenset((i, (i + 1) % len(vs))) for i in range(len(vs))}
+        chords = {frozenset(pr) for t3 in tris for pr in ((t3[0], t3[1]), (t3[1], t3[2]), (t3[2], t3[0]))} - ring
+        if len(tris) != len(vs) - 2 or any(bm.edges.get([vs[a], vs[b]]) for a, b in (tuple(c) for c in chords)):
+            protect.update(f.edges); continue                     # self-touching n-gon: leave it exactly as it is
+        big = max(tris, key=lambda t3: (vs[t3[1]].co - vs[t3[0]].co).cross(vs[t3[2]].co - vs[t3[0]].co).length)
+        flip = (vs[big[1]].co - vs[big[0]].co).cross(vs[big[2]].co - vs[big[0]].co).dot(nrm0) < 0   # one winding per n-gon
+        bm.faces.remove(f)
+        for t3 in tris:
+            nf = bm.faces.new([vs[t3[0]], vs[t3[2]], vs[t3[1]]] if flip else [vs[t3[0]], vs[t3[1]], vs[t3[2]]]); nf[lay] = tag
+    if os.environ.get("DF_DEBUG"): print("TEX", kind, "full-tri nm", nmc())
+    for it_ in range(30):
+        long_ = sorted((e for e in bm.edges if len(e.link_faces) == 2 and e.calc_length() > ST["edge_mm"]
+                        and e not in protect and any(f[lay] for f in e.link_faces)), key=lambda e: -e.calc_length())
+        if not long_ or (it_ > 8 and len(long_) < 50): break      # a few slivers by protected n-gons stay long
+        n_split = 0
+        for e in long_:
+            if not e.is_valid: continue
+            fs = list(e.link_faces)
+            if len(fs) != 2 or any(len(f.verts) != 3 for f in fs): continue
+            opp = [next(v for v in f.verts if v not in e.verts) for f in fs]
+            nv = bmesh.utils.edge_split(e, e.verts[0], 0.5)[1]
+            for f, ov in zip(fs, opp):
+                bmesh.utils.face_split(f, nv, ov)
+            n_split += 1
+        if os.environ.get("DF_DEBUG"): print("TEX", kind, "iter", it_, "split", n_split, "nm", nmc())
+    amp = {1: ST["floor_depth_mm"], 2: ST["wall_depth_mm"], 3: ST["cap_depth_mm"]}
+    bm.normal_update(); moved = 0
+    for v in bm.verts:
+        fs = v.link_faces
+        if not fs or any(not f[lay] for f in fs): continue
+        n = fs[0].normal.copy(); k = fs[0][lay]
+        if any(f[lay] != k or f.normal.dot(n) < 0.999 for f in fs): continue
+        v.co -= n * stone_depth(v.co, amp[k]); moved += 1
+    bm.faces.layers.int.remove(lay)
+    bm.to_mesh(o.data); bm.free(); o.data.update()
+    return moved
+
+
+import stone_field
+SF_CTX = {"cfg": SF, "FLOOR": FLOOR, "TOP": TOP, "CAP": CAP, "F": F, "slot_ko": SLOT_KO, "ko_boxes": KO_BOXES, "ko_shapes": KO_SHAPES, "P": P, "ox": ox,
+          "split_names": list(SF.get("floor", {}).get("split_weights", {"1": 1})), "split_w": list(SF.get("floor", {}).get("split_weights", {"1": 1}).values()),
+          "walls": stone_field.Walls(wall_loops, zb, SF.get("wall", {}), seed) if SF_ON else None}
+texture = {}
+for k_ in ("slate", "beige"):
+    if k_ in objs:
+        nm_before = stats(objs[k_])[1]; keep_ = objs[k_].data.copy()
+        texture[k_] = stone_field.carve(objs[k_], k_, SF_CTX, dbg=(print if os.environ.get("DF_DEBUG") else None)) if SF_ON \
+            else texture_region(objs[k_], k_)
+        if (stats(objs[k_])[1] > nm_before and repair(objs[k_]) > nm_before) or not floor_clear(objs[k_]):
+            if os.environ.get("DF_DEBUG"):
+                tr_ = BVHTree.FromObject(objs[k_], bpy.context.evaluated_depsgraph_get())
+                for x, y in CELL_CENTRES:
+                    loc, nrm, idx, _ = tr_.ray_cast(Vector((x, y, TOP + 20)), Vector((0, 0, -1)))
+                    if loc is not None and loc.z > FLOOR + 1:
+                        print("COVER", (round(x, 1), round(y, 1)), tuple(round(q, 2) for q in loc), tuple(round(q, 2) for q in nrm), idx)
+                        pf = objs[k_].data.polygons[idx] if idx < len(objs[k_].data.polygons) else None
+                        if pf: print("   face verts", [tuple(round(q, 1) for q in objs[k_].data.vertices[i].co) for i in pf.vertices][:8], len(pf.vertices))
+                        break
+            old_ = objs[k_].data; objs[k_].data = keep_; bpy.data.meshes.remove(old_)
+            texture[k_] = "rolled back (opened the mesh or covered the floor)"
+        else:
+            bpy.data.meshes.remove(keep_)
 
 
 # ------------------------------------------------------------------ checks
@@ -663,6 +898,7 @@ allc = [objs[k].matrix_world @ v.co for k in objs for v in objs[k].data.vertices
 checks["bbox"] = [[round(min(c[i] for c in allc) - ox * (i == 0), 3) for i in range(3)],
                   [round(max(c[i] for c in allc) - ox * (i == 0), 3) for i in range(3)]]
 checks["clear_corridor_width_mm"] = round(P - 2 * g - 2 * t, 2)
+checks["surface_texture_vertices"] = texture
 checks["floor_clear"] = {k: floor_clear(o) for k, o in objs.items() if k != "black"}
 checks["ok"] = all(r["nonmanifold_edges"] == 0 for r in checks["regions"].values()) and \
     all(v < 0.5 for v in checks["overlaps_mm3"].values()) and all(checks["floor_clear"].values())

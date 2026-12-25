@@ -1,0 +1,4 @@
+# Large binary model files go through Git LFS (GitHub rejects files over 100 MB)
+*.stl   filter=lfs diff=lfs merge=lfs -text
+*.3mf   filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text

@@ -11,7 +11,7 @@
    ]
   },
   "slate": {
-   "volume_mm3": 33812.2,
+   "volume_mm3": 26815.5,
    "nonmanifold_edges": 0,
    "z": [
     6.4,
@@ -19,7 +19,7 @@
    ]
   },
   "beige": {
-   "volume_mm3": 8375.1,
+   "volume_mm3": 6032.7,
    "nonmanifold_edges": 0,
    "z": [
     6.4,
@@ -27,7 +27,7 @@
    ]
   },
   "white": {
-   "volume_mm3": 139.5,
+   "volume_mm3": 165.3,
    "nonmanifold_edges": 0,
    "z": [
     7.4,
@@ -60,8 +60,8 @@
  "interface": "interface_v1.json",
  "wall_details": {
   "sconce": 4,
-  "ring": 2,
-  "skull": 2,
+  "ring": 0,
+  "skull": 4,
   "dropped": 0
  },
  "bbox": [
@@ -77,5 +77,22 @@
   ]
  ],
  "clear_corridor_width_mm": 36.15,
+ "surface_texture_vertices": {
+  "slate": {
+   "moved": 205078,
+   "max_depth_mm": 0.95,
+   "faces": 586447
+  },
+  "beige": {
+   "moved": 33398,
+   "max_depth_mm": 0.9,
+   "faces": 119702
+  }
+ },
+ "floor_clear": {
+  "slate": true,
+  "beige": true,
+  "white": true
+ },
  "ok": true
 }

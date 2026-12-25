@@ -30,23 +30,24 @@ def stl_read(path):
     return d, n
 
 
+def _tri(d, n):
+    import numpy as np
+    return np.frombuffer(d, dtype=np.dtype([("v", "<12f4"), ("a", "<u2")]), count=n, offset=84)
+
+
 def stl_bbox(path):
-    d, n = stl_read(path); mn = [1e9] * 3; mx = [-1e9] * 3
-    for i in range(n):
-        v = struct.unpack_from("<9f", d, 84 + 50 * i + 12)
-        for k in range(9):
-            mn[k % 3] = min(mn[k % 3], v[k]); mx[k % 3] = max(mx[k % 3], v[k])
-    return mn, mx
+    d, n = stl_read(path)
+    v = _tri(d, n)["v"][:, 3:].reshape(-1, 3)
+    return [float(x) for x in v.min(axis=0)], [float(x) for x in v.max(axis=0)]
 
 
 def stl_rot90(src, dst):
-    d, n = stl_read(src); d = bytearray(d)
-    for i in range(n):
-        o = 84 + 50 * i
-        for k in range(4):           # normal + 3 vertices: (x, y) -> (-y, x)
-            x, y, z = struct.unpack_from("<3f", d, o + 12 * k)
-            struct.pack_into("<3f", d, o + 12 * k, -y, x, z)
-    open(dst, "wb").write(d)
+    import numpy as np
+    d, n = stl_read(src); t = _tri(d, n).copy()
+    v = t["v"].reshape(-1, 4, 3); x = v[:, :, 0].copy()
+    v[:, :, 0] = -v[:, :, 1]; v[:, :, 1] = x        # normal + 3 vertices: (x, y) -> (-y, x)
+    t["v"] = v.reshape(-1, 12)
+    with open(dst, "wb") as f: f.write(d[:84]); f.write(t.tobytes())
 
 
 class Item:
@@ -133,6 +134,30 @@ def bambu(*args):
     return r
 
 
+def plate_label(p):
+    """Short plate label shown in Bambu Studio: how many to print first, then what is on it."""
+    items = [i.replace(" (rotated)", "") for i in p["items"]]
+    doors = sum(1 for i in items if i.startswith("door_")); rest = [i.replace("_", " ") for i in items if not i.startswith("door_")]
+    return f"PRINT x{p['copies']} - " + ", ".join(rest) + (f" + {doors} doors" if doors else "")
+
+
+def label_plates(path, labels):
+    """Write plate names into a Bambu 3MF (the CLI's assemble list drops them). Rewrites the zip in place."""
+    from xml.sax.saxutils import quoteattr
+    def fix(m):
+        blk = m.group(0); pid = int(re.search(r'plater_id" value="(\d+)"', blk).group(1))
+        return re.sub(r'<metadata key="plater_name" value="[^"]*"/>',
+                      lambda _: f'<metadata key="plater_name" value={quoteattr(labels[pid - 1])}/>', blk, count=1)
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(path) as zi, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zo:
+        for info in zi.infolist():
+            data = zi.read(info.filename)
+            if info.filename == "Metadata/model_settings.config":
+                data = re.sub(r"<plate>.*?</plate>", fix, data.decode(), flags=re.S).encode()
+            zo.writestr(info, data)
+    os.replace(tmp, path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--d66-copies", type=int, default=3); ap.add_argument("--doors", type=int, default=12)
@@ -181,11 +206,14 @@ def main():
             data = s.encode()
         zo.writestr(info, data)
     zo.close(); os.remove(raw)
+    labels = [plate_label(p) for p in plates]
+    label_plates(proj, labels)
     report = {"plates": [{k: p[k] for k in ("name", "group", "copies", "items")} for p in plates]}
     if not a.no_slice:
         gc = os.path.join(OUT, "goblin_forge_print_plan.gcode.3mf")
         r = bambu("--load-settings", settings, "--load-filaments", fil, "--slice", "0", "--export-3mf", gc, proj)
         if not os.path.exists(gc): sys.exit("slice failed:\n" + r.stdout[-1500:] + r.stderr[-1500:])
+        label_plates(gc, labels)
         z = zipfile.ZipFile(gc)
         for i, p in enumerate(report["plates"], 1):
             g = z.read(f"Metadata/plate_{i}.gcode").decode(errors="ignore")

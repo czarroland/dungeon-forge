@@ -11,3 +11,11 @@ print_plan/parts/
 print_plan/*.log
 print_plan/bambu_result.json
 print_plan/assembled.3mf
+print_plan/assemble_list.json
+.sf_test/
+exports/modules/*/.work/
+
+# regenerable module intermediates (tools/build_modules.sh): keep the colour STLs and Bambu projects only
+exports/modules/*/*.blend
+exports/modules/*/d66-??.stl
+exports/modules/*/start-?.stl
